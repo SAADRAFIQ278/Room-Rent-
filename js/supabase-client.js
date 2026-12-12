@@ -76,11 +76,12 @@ export async function testSupabaseConnection() {
     return { ok: false, mode: 'demo', reason: 'SUPABASE_URL or SUPABASE_ANON_KEY not configured.' };
   }
   try {
-    const res = await fetch(`${url.replace(/\/$/, '')}/rest/v1/room_listings?select=id&limit=1`, {
-      headers: {
-        apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`
-      }
+    const headers = { apikey: anonKey };
+    if (!anonKey.startsWith('sb_publishable_')) {
+      headers.Authorization = `Bearer ${anonKey}`;
+    }
+    const res = await fetch(`${url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '')}/rest/v1/room_listings?select=id&limit=1`, {
+      headers
     });
     return { ok: res.ok, status: res.status, mode: 'supabase' };
   } catch (err) {

@@ -403,3 +403,20 @@ CREATE POLICY "verification_requests_update_admin_only"
   ON public.verification_requests FOR UPDATE
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
+
+-- ============================================================================
+-- ROLE GRANTS (Required alongside RLS for Supabase anon & authenticated roles)
+-- ============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+-- Public visitors (anon) can only read approved room listings (RLS filters rows)
+REVOKE ALL ON TABLE public.profiles, public.room_listings, public.inquiries, public.saved_rooms, public.reports, public.verification_requests FROM anon, authenticated;
+
+GRANT SELECT ON TABLE public.room_listings TO anon;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.room_listings TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.inquiries TO authenticated;
+GRANT SELECT, INSERT, DELETE ON TABLE public.saved_rooms TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.reports TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.verification_requests TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
