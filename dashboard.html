@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Your RoomRent student dashboard — saved rooms, inquiries, and browsing history." />
+  <title>Student Dashboard — RoomRent</title>
+
+  <!-- Google Fonts: DM Serif Display + Plus Jakarta Sans + DM Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/vendor/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/vendor/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('rr_dash_theme_v1');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body class="dash-page mode-buyer">
+
+  <div class="dash-shell">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+    <aside class="dash-sidebar" id="dashSidebar" aria-label="Buyer dashboard navigation">
+
+      <div class="dash-sidebar-mobile-head">
+        <span class="dash-sidebar-mobile-brand">RoomRent</span>
+        <button type="button" class="dash-sidebar-close" id="dashSidebarClose" aria-label="Close navigation menu">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mode switcher -->
+      <div class="dash-mode-switcher" role="group" aria-label="Switch between buyer and seller mode">
+        <button class="dash-mode-btn is-active" data-mode-btn="buyer" aria-pressed="true">
+          <i class="bi bi-compass" aria-hidden="true"></i> Student
+        </button>
+        <button class="dash-mode-btn" data-mode-btn="seller" aria-pressed="false">
+          <i class="bi bi-house-door" aria-hidden="true"></i> Host / Landlord
+        </button>
+      </div>
+
+      <!-- Profile summary -->
+      <div class="sidebar-profile">
+        <div class="sidebar-profile__avatar" id="sidebarProfileAvatar" aria-hidden="true">?</div>
+        <div class="sidebar-profile__info" style="min-width:0">
+          <p class="sidebar-profile__name"  id="sidebarProfileName">Student Account</p>
+          <p class="sidebar-profile__email" id="sidebarProfileEmail"></p>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="dash-nav" aria-label="Buyer dashboard sections">
+
+        <div class="dash-nav-section"><span class="dash-nav-section-label">Overview</span></div>
+
+        <a href="dashboard.html" class="dash-nav__item is-active" aria-label="Dashboard home">
+          <i class="bi bi-grid-1x2 dash-nav__icon" aria-hidden="true"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="dash-nav-section"><span class="dash-nav-section-label">Campus Activity</span></div>
+
+        <a href="#saved" class="dash-nav__item" aria-label="Saved rooms">
+          <i class="bi bi-bookmark-heart dash-nav__icon" aria-hidden="true"></i>
+          <span>Saved Accommodations</span>
+        </a>
+        <a href="#recent" class="dash-nav__item" aria-label="Recently viewed">
+          <i class="bi bi-clock-history dash-nav__icon" aria-hidden="true"></i>
+          <span>Browsing History</span>
+        </a>
+        <a href="#inquiries" class="dash-nav__item" aria-label="My inquiries">
+          <i class="bi bi-chat-text dash-nav__icon" aria-hidden="true"></i>
+          <span>Host Inquiries</span>
+        </a>
+
+        <div class="dash-nav-section"><span class="dash-nav-section-label">Preferences</span></div>
+
+        <a href="profile.html" class="dash-nav__item" aria-label="Edit profile">
+          <i class="bi bi-person-gear dash-nav__icon" aria-hidden="true"></i>
+          <span>My Profile &amp; Campus</span>
+        </a>
+        <a href="index.html#featured" class="dash-nav__item" aria-label="Browse listings">
+          <i class="bi bi-compass dash-nav__icon" aria-hidden="true"></i>
+          <span>Explore Campus Rooms</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar footer -->
+      <div class="dash-sidebar-footer">
+        <button class="dash-sidebar-logout" data-action="logout" aria-label="Sign out of RoomRent">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          <span>Sign out</span>
+        </button>
+      </div>
+
+    </aside>
+    <!-- /sidebar -->
+
+    <!-- Overlay behind sidebar on mobile -->
+    <div class="dash-overlay" id="dashOverlay" hidden aria-hidden="true"></div>
+
+    <!-- ── MAIN ──────────────────────────────────────────────── -->
+    <div class="dash-main">
+
+      <!-- Demo notice -->
+      <div class="dash-demo-banner" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span>Student Mode Active — All bookmarked listings and campus inquiries are saved to your local session.</span>
+      </div>
+
+      <!-- Top bar -->
+      <header class="dash-topbar">
+        <button
+          class="dash-toggle-btn"
+          id="dashSidebarToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="dashSidebar"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <h1 class="dash-topbar__title">Student Accommodation Hub</h1>
+        <div class="dash-topbar__right">
+          <span class="mode-indicator mode-indicator--buyer" id="modeIndicator">Student Mode</span>
+          <button
+            type="button"
+            class="dash-theme-btn"
+            id="dashThemeToggle"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+            title="Toggle light/dark theme"
+          >
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <span class="dash-theme-btn__label">Dark</span>
+          </button>
+          <a href="index.html" class="btn-rr btn-rr-secondary btn-rr-sm dash-topbar__home">
+            <i class="bi bi-house" aria-hidden="true"></i> <span>Home</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="dash-content" id="dashContent">
+
+        <div class="dash-page-header">
+          <p class="dash-page-header__eyebrow">Academic Session 2026/27</p>
+          <h2 class="dash-page-header__title" id="dashWelcomeTitle">Good to see you</h2>
+          <p class="dash-page-header__sub">Track your shortlisted student rooms, inquiries to hosts, and recently visited spaces.</p>
+        </div>
+
+        <!-- Stats row -->
+        <div class="dash-stats-row" id="buyerStatsRow">
+          <div class="stat-card stat-card--accented">
+            <p class="stat-card__label">Saved Shortlist</p>
+            <p class="stat-card__value" id="statSaved">0</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label">Recently Inspected</p>
+            <p class="stat-card__value" id="statRecent">0</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label">Inquiries Sent</p>
+            <p class="stat-card__value" id="statInquiries">1</p>
+          </div>
+        </div>
+
+        <!-- Saved rooms card -->
+        <div class="dash-card" id="saved" style="margin-bottom: var(--space-6);">
+          <div class="dash-card__header">
+            <h3 class="dash-card__heading">
+              <i class="bi bi-bookmark-fill" style="color:var(--clr-accent);margin-right:var(--space-2)" aria-hidden="true"></i>
+              Shortlisted Accommodations
+            </h3>
+            <a href="index.html#featured" class="btn-rr btn-rr-secondary btn-rr-sm">Explore More Rooms</a>
+          </div>
+          <div id="savedMiniList"></div>
+        </div>
+
+        <!-- Recently viewed card -->
+        <div class="dash-card" id="recent" style="margin-bottom: var(--space-6);">
+          <div class="dash-card__header">
+            <h3 class="dash-card__heading">
+              <i class="bi bi-clock-history" style="color:var(--clr-primary);margin-right:var(--space-2)" aria-hidden="true"></i>
+              Recently Viewed Spaces
+            </h3>
+          </div>
+          <div id="recentList"></div>
+        </div>
+
+        <!-- Inquiries placeholder -->
+        <div class="dash-card" id="inquiries">
+          <div class="dash-card__header">
+            <h3 class="dash-card__heading">
+              <i class="bi bi-chat-text" style="color:var(--clr-primary);margin-right:var(--space-2)" aria-hidden="true"></i>
+              Direct Host Inquiries
+            </h3>
+          </div>
+          <div class="saved-mini-list" id="buyerInquiriesList">
+            <div class="saved-mini-item">
+              <img
+                src="images/listings/room-6.jpg"
+                alt="Courtyard Suite in Gulberg III"
+                class="saved-mini-item__img"
+              />
+              <div class="saved-mini-item__body">
+                <h4 class="saved-mini-item__title">Courtyard Suite in Gulberg III, Lahore</h4>
+                <p class="saved-mini-item__meta"><span class="badge bg-success-subtle text-success">Replied by Host</span> · 1.2 km to LUMS</p>
+                <p class="saved-mini-item__quote">"Viewing arranged for Saturday 3:00 PM. Please bring university ID."</p>
+              </div>
+              <div class="saved-mini-item__price">
+                <span class="price-rr price-rr--sm">
+                  <span class="price-rr__prefix">Rs.</span>
+                  <span class="price-rr__amount">14,500</span>
+                  <span class="price-rr__period">/mo</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+      <!-- /content -->
+
+      <!-- Footer -->
+      <footer class="dash-footer">
+        <p class="dash-footer__copy">&copy; <span id="dashFooterYear"></span> RoomRent Collective. Built for university students.</p>
+        <nav class="dash-footer__links" aria-label="Footer links">
+          <a href="index.html">Home</a>
+          <a href="profile.html">Profile</a>
+          <a href="seller.html">Host Dashboard</a>
+        </nav>
+      </footer>
+
+    </div>
+    <!-- /dash-main -->
+  </div>
+  <!-- /dash-shell -->
+
+  <!-- GSAP 3 (Local) -->
+  <script src="js/vendor/gsap.min.js"></script>
+
+  <!-- Bootstrap 5 JS (Local) -->
+  <script src="js/vendor/bootstrap.bundle.min.js" defer></script>
+  <script src="js/buyer-dashboard.js" type="module"></script>
+  <script src="js/dashboard-fallback.js" defer></script>
+</body>
+</html>

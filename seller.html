@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Manage your campus accommodations, student inquiries, and availability on RoomRent." />
+  <title>Host &amp; Landlord Dashboard — RoomRent</title>
+
+  <!-- Google Fonts: DM Serif Display + Plus Jakarta Sans + DM Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/vendor/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/vendor/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('rr_dash_theme_v1');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body class="dash-page mode-seller">
+
+  <div class="dash-shell">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+    <aside class="dash-sidebar" id="dashSidebar" aria-label="Host dashboard navigation">
+
+      <div class="dash-sidebar-mobile-head">
+        <span class="dash-sidebar-mobile-brand">RoomRent</span>
+        <button type="button" class="dash-sidebar-close" id="dashSidebarClose" aria-label="Close navigation menu">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mode switcher -->
+      <div class="dash-mode-switcher" role="group" aria-label="Switch between buyer and seller mode">
+        <button class="dash-mode-btn" data-mode-btn="buyer" aria-pressed="false">
+          <i class="bi bi-compass" aria-hidden="true"></i> Student
+        </button>
+        <button class="dash-mode-btn is-active" data-mode-btn="seller" aria-pressed="true">
+          <i class="bi bi-house-door" aria-hidden="true"></i> Host / Landlord
+        </button>
+      </div>
+
+      <!-- Profile summary -->
+      <div class="sidebar-profile">
+        <div class="sidebar-profile__avatar" id="sidebarProfileAvatar" aria-hidden="true">?</div>
+        <div class="sidebar-profile__info" style="min-width:0">
+          <p class="sidebar-profile__name"  id="sidebarProfileName">Host Account</p>
+          <p class="sidebar-profile__email" id="sidebarProfileEmail"></p>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="dash-nav" aria-label="Host dashboard sections">
+
+        <div class="dash-nav-section"><span class="dash-nav-section-label">Management</span></div>
+
+        <a href="seller.html" class="dash-nav__item is-active" aria-label="Host dashboard home">
+          <i class="bi bi-building-gear dash-nav__icon" aria-hidden="true"></i>
+          <span>My Accommodations</span>
+        </a>
+
+        <a href="#inquiries" class="dash-nav__item" aria-label="Student inquiries">
+          <i class="bi bi-chat-left-dots dash-nav__icon" aria-hidden="true"></i>
+          <span>Student Inquiries <span class="badge bg-success ms-1">3</span></span>
+        </a>
+
+        <div class="dash-nav-section"><span class="dash-nav-section-label">Account</span></div>
+
+        <a href="profile.html" class="dash-nav__item" aria-label="Host profile">
+          <i class="bi bi-person-gear dash-nav__icon" aria-hidden="true"></i>
+          <span>Host Profile</span>
+        </a>
+        <a href="index.html#featured" class="dash-nav__item" aria-label="Browse all accommodations">
+          <i class="bi bi-compass dash-nav__icon" aria-hidden="true"></i>
+          <span>Browse Public Listings</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar footer -->
+      <div class="dash-sidebar-footer">
+        <button class="dash-sidebar-logout" data-action="logout" aria-label="Sign out of RoomRent">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          <span>Sign out</span>
+        </button>
+      </div>
+
+    </aside>
+    <!-- /sidebar -->
+
+    <div class="dash-overlay" id="dashOverlay" hidden aria-hidden="true"></div>
+
+    <!-- ── MAIN ──────────────────────────────────────────────── -->
+    <div class="dash-main">
+
+      <!-- Demo notice -->
+      <div class="dash-demo-banner" role="note">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        <span>Host / Landlord Mode Active — Manage accommodations, availability, and prospective student inquiries.</span>
+      </div>
+
+      <!-- Top bar -->
+      <header class="dash-topbar">
+        <button
+          class="dash-toggle-btn"
+          id="dashSidebarToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="dashSidebar"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <h1 class="dash-topbar__title">Host Management Portal</h1>
+        <div class="dash-topbar__right">
+          <span class="mode-indicator mode-indicator--seller" id="modeIndicator">Host Mode</span>
+          <button
+            type="button"
+            class="dash-theme-btn"
+            id="dashThemeToggle"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+            title="Toggle light/dark theme"
+          >
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <span class="dash-theme-btn__label">Dark</span>
+          </button>
+          <button type="button" class="btn-rr btn-rr-primary btn-rr-sm" id="btnOpenNewListing">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> List Space
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="dash-content" id="dashContent">
+
+        <div class="dash-page-header">
+          <p class="dash-page-header__eyebrow">Host Portfolio</p>
+          <h2 class="dash-page-header__title" id="sellerWelcomeTitle">Accommodation Overview</h2>
+          <p class="dash-page-header__sub">Review listing performance, student engagement, and tenant applications.</p>
+        </div>
+
+        <!-- Stats row -->
+        <div class="dash-stats-row">
+          <div class="stat-card stat-card--accented">
+            <p class="stat-card__label">Active Accommodations</p>
+            <p class="stat-card__value" id="statActiveListings">2</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label">Student Inquiries</p>
+            <p class="stat-card__value" id="statInquiriesCount">3</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-card__label">Monthly Rent Potential</p>
+            <p class="stat-card__value" style="font-family:var(--font-mono);font-size:1.45rem;color:var(--clr-accent);">Rs. 26,500</p>
+          </div>
+        </div>
+
+        <!-- My Listings Card -->
+        <div class="dash-card" style="margin-bottom: var(--space-6);">
+          <div class="dash-card__header">
+            <h3 class="dash-card__heading">
+              <i class="bi bi-houses" style="color:var(--clr-primary);margin-right:var(--space-2)" aria-hidden="true"></i>
+              Published Accommodations
+            </h3>
+            <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm" id="btnQuickAdd">
+              <i class="bi bi-plus-circle" aria-hidden="true"></i> Add Property
+            </button>
+          </div>
+          <div id="sellerListingsContainer">
+            <!-- Listing items rendered by js/seller-dashboard.js -->
+          </div>
+        </div>
+
+        <!-- Inquiries Card -->
+        <div class="dash-card" id="inquiries" style="margin-bottom: var(--space-6);">
+          <div class="dash-card__header">
+            <h3 class="dash-card__heading">
+              <i class="bi bi-chat-left-text" style="color:var(--clr-primary);margin-right:var(--space-2)" aria-hidden="true"></i>
+              Incoming Student Inquiries
+            </h3>
+            <span class="badge bg-light text-dark border">3 Active Conversations</span>
+          </div>
+          <div id="sellerInquiriesList">
+            <!-- Inquiries rendered by js/seller-dashboard.js -->
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Footer -->
+      <footer class="dash-footer">
+        <p class="dash-footer__copy">&copy; <span id="dashFooterYear"></span> RoomRent Collective.</p>
+        <nav class="dash-footer__links" aria-label="Footer links">
+          <a href="index.html">Home</a>
+          <a href="dashboard.html">Student Mode</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Create New Listing Modal -->
+  <div id="newListingModal" class="rd-modal" role="dialog" aria-modal="true" aria-labelledby="newListingTitle" aria-hidden="true" hidden>
+    <div class="rd-modal__backdrop" id="newListingBackdrop" aria-hidden="true"></div>
+    <div class="rd-modal__container" style="max-width: 600px; padding: var(--space-8);" role="document">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-6);">
+        <h3 id="newListingTitle" style="font-family:var(--font-display);font-size:1.75rem;margin:0;color:var(--clr-text-primary);">List New Accommodation</h3>
+        <button type="button" class="btn-close" id="newListingClose" aria-label="Close"></button>
+      </div>
+      <form id="newListingForm" novalidate>
+        <div class="mb-3">
+          <label for="listingTitle" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Listing Title</label>
+          <input type="text" id="listingTitle" class="input-rr w-100" placeholder="e.g. Sunny Balcony Room near NUST Gate 4" required />
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="listingCity" class="form-label" style="font-weight:600;font-size:var(--text-sm);">City</label>
+            <select id="listingCity" class="input-rr w-100" required>
+              <option value="lahore">Lahore</option>
+              <option value="islamabad">Islamabad</option>
+              <option value="karachi">Karachi</option>
+              <option value="peshawar">Peshawar</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="listingType" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Property Type</label>
+            <select id="listingType" class="input-rr w-100" required>
+              <option value="room">Private Room</option>
+              <option value="shared-room">Shared Room</option>
+              <option value="hostel">Hostel</option>
+              <option value="apartment">Shared Flat</option>
+              <option value="studio">Studio</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="listingRent" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Monthly Rent (PKR)</label>
+            <input type="number" id="listingRent" class="input-rr w-100" placeholder="e.g. 15000" min="2000" step="500" required />
+          </div>
+          <div class="col-md-6">
+            <label for="listingNeighbourhood" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Neighbourhood</label>
+            <input type="text" id="listingNeighbourhood" class="input-rr w-100" placeholder="e.g. DHA Phase 5" required />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="listingDescription" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Description &amp; Amenities</label>
+          <textarea id="listingDescription" class="input-rr w-100" rows="3" placeholder="Describe natural lighting, study setup, WiFi speed, and electricity backup..." required></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:var(--space-3);">
+          <button type="button" class="btn-rr btn-rr-ghost" id="newListingCancel">Cancel</button>
+          <button type="submit" class="btn-rr btn-rr-primary">Publish Accommodation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GSAP 3 (Local) -->
+  <script src="js/vendor/gsap.min.js"></script>
+  <!-- Bootstrap 5 JS (Local) -->
+  <script src="js/vendor/bootstrap.bundle.min.js" defer></script>
+  <script src="js/seller-dashboard.js" type="module"></script>
+  <script src="js/dashboard-fallback.js" defer></script>
+</body>
+</html>

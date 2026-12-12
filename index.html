@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Find curated student rooms, halls, and shared flats near major universities in Pakistan. RoomRent connects students with comfortable, affordable accommodation." />
+  <title>RoomRent — Considered Accommodation for Student Living</title>
+
+  <!-- Apply saved theme before paint -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('rr_theme_v1') || localStorage.getItem('rr_dash_theme_v1');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts: DM Serif Display + Plus Jakarta Sans + DM Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 CSS (Local) -->
+  <link rel="stylesheet" href="css/vendor/bootstrap.min.css" />
+
+  <!-- Bootstrap Icons (Local) -->
+  <link rel="stylesheet" href="css/vendor/bootstrap-icons.min.css" />
+
+  <!-- RoomRent design tokens + component styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Landing page specific styles -->
+  <link rel="stylesheet" href="landing.css" />
+</head>
+
+<body>
+
+  <!-- Skip to main content (accessibility) -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================= -->
+  <header class="rr-navbar" id="rr-navbar" role="banner">
+    <nav class="container-rr rr-navbar__inner" aria-label="Main navigation">
+
+      <!-- Brand -->
+      <a href="index.html" class="rr-navbar__brand" aria-label="RoomRent home">
+        <span class="rr-navbar__logo" aria-hidden="true">
+          <i class="bi bi-house-door-fill"></i>
+        </span>
+        <span class="rr-navbar__wordmark">RoomRent</span>
+      </a>
+
+      <!-- Desktop nav links -->
+      <ul class="rr-navbar__links" role="list">
+        <li><a href="#" class="rr-nav-link is-active" aria-current="page">Home</a></li>
+        <li><a href="#featured" class="rr-nav-link">Explore Rooms</a></li>
+        <li><a href="#how-it-works" class="rr-nav-link">How It Works</a></li>
+        <li>
+          <a href="#saved-rooms" class="rr-nav-link rr-nav-link--saved" data-action="show-saved" aria-label="Saved Rooms">
+            <i class="bi bi-bookmark" aria-hidden="true"></i>
+            Saved Rooms
+            <span class="saved-count-badge" hidden aria-label="0 saved rooms">0</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Desktop auth CTAs — populated by js/auth.js -->
+      <div class="rr-navbar__actions" id="navAuthActions">
+        <a href="auth.html" class="btn-rr btn-rr-ghost btn-rr-sm">Sign In</a>
+        <a href="auth.html#signup" class="btn-rr btn-rr-primary btn-rr-sm">Get Started</a>
+      </div>
+
+      <!-- Theme toggle (desktop + mobile) -->
+      <button
+        type="button"
+        class="rr-theme-btn"
+        id="publicThemeToggle"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+        title="Switch to dark mode"
+      >
+        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+        <span class="rr-theme-btn__label">Dark</span>
+      </button>
+
+      <!-- Mobile hamburger -->
+      <button
+        class="rr-navbar__toggle"
+        id="navToggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        <span class="rr-navbar__toggle-bar"></span>
+        <span class="rr-navbar__toggle-bar"></span>
+        <span class="rr-navbar__toggle-bar"></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile drawer -->
+  <div class="rr-drawer" id="mobileDrawer" aria-hidden="true" role="dialog" aria-label="Mobile navigation">
+    <div class="rr-drawer__backdrop" id="drawerBackdrop"></div>
+    <div class="rr-drawer__panel">
+      <div class="rr-drawer__header">
+        <div class="rr-navbar__brand">
+          <span class="rr-navbar__logo" aria-hidden="true"><i class="bi bi-house-door-fill"></i></span>
+          <span class="rr-navbar__wordmark">RoomRent</span>
+        </div>
+        <button class="rr-drawer__close" id="drawerClose" aria-label="Close navigation menu">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav aria-label="Mobile navigation">
+        <ul class="rr-drawer__links" role="list">
+          <li><a href="#" class="rr-drawer__link is-active" aria-current="page">
+            <i class="bi bi-house" aria-hidden="true"></i> Home
+          </a></li>
+          <li><a href="#featured" class="rr-drawer__link">
+            <i class="bi bi-compass" aria-hidden="true"></i> Explore Accommodations
+          </a></li>
+          <li><a href="#how-it-works" class="rr-drawer__link">
+            <i class="bi bi-info-circle" aria-hidden="true"></i> How It Works
+          </a></li>
+          <li><a href="#" class="rr-drawer__link" data-action="show-saved">
+            <i class="bi bi-bookmark" aria-hidden="true"></i> Saved Shortlist
+            <span class="saved-count-badge" hidden aria-label="0 saved rooms">0</span>
+          </a></li>
+        </ul>
+        <div class="rr-drawer__auth">
+          <a href="auth.html" class="btn-rr btn-rr-secondary w-100 mb-2">Sign In</a>
+          <a href="auth.html#signup" class="btn-rr btn-rr-primary w-100">Create Account</a>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <main id="main-content">
+
+    <!-- ============================================================
+         HERO SECTION (Cinematic Editorial Architectural Layout)
+    ============================================================= -->
+    <section class="hero-section" id="hero" aria-label="Hero — find university accommodation">
+
+      <!-- Background cinematic photography layer -->
+      <div class="hero-bg" aria-hidden="true">
+        <img
+          src="images/hero-cinematic.jpg"
+          alt=""
+          class="hero-bg__img"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <div class="hero-bg__scrim"></div>
+      </div>
+
+      <div class="container-rr hero-inner">
+
+        <!-- Center-weighted Editorial Headline & Message -->
+        <div class="hero-content">
+
+          <div class="hero-overline">
+            <span class="hero-overline__pill">
+              <span class="hero-overline__dot" aria-hidden="true"></span>
+              National University Living Directory
+            </span>
+            <span class="hero-overline__meta">Peshawar · Islamabad · Lahore · Karachi</span>
+          </div>
+
+          <h1 class="hero-headline">
+            <span class="hero-word-reveal">Spaces shaped for</span><br>
+            <span class="hero-word-reveal hero-serif-italic">academic life.</span>
+          </h1>
+
+          <p class="hero-subtext">
+            A curated directory of student rooms, quiet halls, and compatible flatshares near university campuses in Peshawar, Islamabad, Lahore, and Karachi. Realistic sample PKR rents, clear study amenities, and direct host inquiry templates.
+          </p>
+
+          <!-- Integrated Cinematic Search Suite -->
+          <div class="search-panel" role="search" aria-label="Find accommodation">
+            <form class="search-panel__form" id="searchForm" novalidate>
+              <div class="search-panel__fields">
+
+                <!-- City -->
+                <div class="search-panel__field">
+                  <label for="searchCity" class="search-panel__label">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i> Campus City
+                  </label>
+                  <select id="searchCity" class="input-rr search-panel__select" aria-label="Select city">
+                    <option value="">All academic hubs</option>
+                    <option value="peshawar">Peshawar (UoP, UET Peshawar, KMU)</option>
+                    <option value="islamabad">Islamabad (NUST, FAST, COMSATS, IIUI)</option>
+                    <option value="lahore">Lahore (LUMS, UET, FCCU, PU, UCP)</option>
+                    <option value="karachi">Karachi (KU, NED, IBA, SZABIST)</option>
+                  </select>
+                </div>
+
+                <!-- Accommodation type -->
+                <div class="search-panel__field">
+                  <label for="searchType" class="search-panel__label">
+                    <i class="bi bi-building" aria-hidden="true"></i> Living Layout
+                  </label>
+                  <select id="searchType" class="input-rr search-panel__select" aria-label="Accommodation type">
+                    <option value="">Any accommodation</option>
+                    <option value="room">Private Room</option>
+                    <option value="shared-room">Shared Room</option>
+                    <option value="hostel">Student Hostel</option>
+                    <option value="apartment">Shared Flat</option>
+                    <option value="studio">Studio Apartment</option>
+                  </select>
+                </div>
+
+                <!-- Max rent -->
+                <div class="search-panel__field">
+                  <label for="searchBudget" class="search-panel__label">
+                    <i class="bi bi-wallet2" aria-hidden="true"></i> Maximum Budget
+                  </label>
+                  <select id="searchBudget" class="input-rr search-panel__select" aria-label="Maximum monthly rent">
+                    <option value="">Any budget</option>
+                    <option value="8000">Up to Rs. 8,000/month</option>
+                    <option value="12000">Up to Rs. 12,000/month</option>
+                    <option value="18000">Up to Rs. 18,000/month</option>
+                    <option value="25000">Up to Rs. 25,000/month</option>
+                    <option value="40000">Up to Rs. 40,000/month</option>
+                  </select>
+                </div>
+
+              </div>
+
+              <!-- Preference toggles & Search button -->
+              <div class="search-panel__footer">
+                <div class="search-panel__prefs">
+                  <label class="search-pref-toggle" for="prefQuiet">
+                    <input type="checkbox" id="prefQuiet" class="search-pref-toggle__input" />
+                    <span class="search-pref-toggle__track" aria-hidden="true"></span>
+                    <span class="search-pref-toggle__label">
+                      <i class="bi bi-moon-stars" aria-hidden="true"></i> Quiet study hours
+                    </span>
+                  </label>
+                  <label class="search-pref-toggle" for="prefNonSmoker">
+                    <input type="checkbox" id="prefNonSmoker" class="search-pref-toggle__input" />
+                    <span class="search-pref-toggle__track" aria-hidden="true"></span>
+                    <span class="search-pref-toggle__label">
+                      <i class="bi bi-wind" aria-hidden="true"></i> Non-smoker only
+                    </span>
+                  </label>
+                </div>
+
+                <button type="submit" class="btn-rr btn-rr-primary btn-rr-lg search-panel__submit">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                  <span>Explore 11 Residences</span>
+                </button>
+              </div>
+            </form>
+          </div>
+          <!-- /search panel -->
+
+          <!-- Editorial Photography Caption Meta (No bulky card!) -->
+          <div class="hero-feature-meta" aria-hidden="true">
+            <span class="hero-feature-meta__dot"></span>
+            <span class="hero-feature-meta__text">Featured Living Archive: University Town, Peshawar · Standardized Demo Rents</span>
+          </div>
+
+        </div>
+        <!-- /hero-content -->
+
+      </div>
+      <!-- /hero-inner -->
+
+      <!-- Scroll indicator -->
+      <a href="#featured" class="hero-scroll-hint" aria-label="Scroll to accommodations">
+        <span class="hero-scroll-hint__text">Explore Accommodations</span>
+        <span class="hero-scroll-hint__line"></span>
+        <i class="bi bi-chevron-down hero-scroll-hint__icon" aria-hidden="true"></i>
+      </a>
+
+    </section>
+    <!-- /hero -->
+
+
+    <!-- ============================================================
+         EDITORIAL STATS STRIP
+    ============================================================= -->
+    <section class="stats-strip" aria-label="Platform overview">
+      <div class="container-rr">
+        <ul class="stats-strip__list" role="list">
+          <li class="stats-strip__item">
+            <span class="stats-strip__number">4</span>
+            <span class="stats-strip__label">Campus academic hubs</span>
+          </li>
+          <li class="stats-strip__divider" aria-hidden="true"></li>
+          <li class="stats-strip__item">
+            <span class="stats-strip__number">Rs. 5,500</span>
+            <span class="stats-strip__label">Starting monthly rent (PKR)</span>
+          </li>
+          <li class="stats-strip__divider" aria-hidden="true"></li>
+          <li class="stats-strip__item">
+            <span class="stats-strip__number">11</span>
+            <span class="stats-strip__label">Curated student residences</span>
+          </li>
+          <li class="stats-strip__divider" aria-hidden="true"></li>
+          <li class="stats-strip__item">
+            <span class="stats-strip__number">Direct</span>
+            <span class="stats-strip__label">Host inquiry templates</span>
+          </li>
+        </ul>
+        <p class="stats-strip__note">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          Illustrative student accommodations with standardized Pakistani Rupee rents for university campus living preview.
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SAVED ROOMS PANEL (Shortlist Panel)
+    ============================================================= -->
+    <section
+      id="savedRoomsPanel"
+      class="section-rr saved-rooms-section"
+      aria-labelledby="savedRoomsHeading"
+      hidden
+      aria-hidden="true"
+    >
+      <div class="container-rr">
+        <div class="saved-rooms-section__header">
+          <div>
+            <p class="type-overline">Curated Shortlist</p>
+            <h2 class="type-h1" id="savedRoomsHeading">Saved Accommodations</h2>
+          </div>
+          <button
+            type="button"
+            class="saved-rooms-section__close"
+            id="savedRoomsClose"
+            aria-label="Close saved rooms shortlist"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+            <span>Close Shortlist</span>
+          </button>
+        </div>
+
+        <!-- Saved cards grid -->
+        <div class="saved-rooms-grid" id="savedRoomsGrid" role="list" hidden></div>
+
+        <!-- Empty state -->
+        <div class="saved-rooms-empty" id="savedRoomsEmpty">
+          <div class="saved-rooms-empty__icon">
+            <i class="bi bi-bookmark-heart" aria-hidden="true"></i>
+          </div>
+          <h3 class="saved-rooms-empty__title">Your shortlist is currently empty</h3>
+          <p class="saved-rooms-empty__text">
+            Bookmark rooms, studios, and shared flats while browsing to compare amenities and rents in one place.
+          </p>
+          <a href="#featured" class="btn-rr btn-rr-primary" id="savedBrowseLink">
+            <i class="bi bi-compass" aria-hidden="true"></i>
+            <span>Browse Accommodations</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+    <!-- /saved rooms -->
+
+
+    <!-- ============================================================
+         FEATURED ACCOMMODATIONS
+    ============================================================= -->
+    <section class="section-rr featured-section" id="featured" aria-labelledby="featured-heading">
+      <div class="container-rr">
+
+        <header class="section-header">
+          <p class="type-overline">Campus Accommodations</p>
+          <h2 class="type-h1 section-header__title" id="featured-heading">Spaces worth considering</h2>
+          <p class="type-body-lg section-header__sub">
+            Curated student accommodation concepts across Pakistan's university districts — representative PKR rents, detailed study amenities, and transparent living guidelines.
+          </p>
+          <div class="demo-badge-wrap">
+            <span class="demo-notice-tag">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              Illustrative Student Residences · Standardized PKR Rents
+            </span>
+          </div>
+        </header>
+
+        <!-- Filter chips bar -->
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Filter by city">
+          <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">
+            <span>All Academic Hubs</span>
+          </button>
+          <button type="button" class="filter-chip" data-filter="peshawar" aria-pressed="false">
+            <span>Peshawar</span>
+          </button>
+          <button type="button" class="filter-chip" data-filter="islamabad" aria-pressed="false">
+            <span>Islamabad</span>
+          </button>
+          <button type="button" class="filter-chip" data-filter="lahore" aria-pressed="false">
+            <span>Lahore</span>
+          </button>
+          <button type="button" class="filter-chip" data-filter="karachi" aria-pressed="false">
+            <span>Karachi</span>
+          </button>
+        </div>
+
+        <!-- Advanced Filter bar toolbar -->
+        <div id="filterBar" class="filter-bar" role="search" aria-label="Advanced accommodation filters">
+          <div class="filter-bar__row">
+            <div class="filter-bar__field">
+              <label for="fbCity" class="filter-bar__label">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i> City
+              </label>
+              <select id="fbCity" class="input-rr filter-bar__select" aria-label="Filter by city">
+                <option value="">All academic hubs</option>
+                <option value="peshawar">Peshawar (UoP, UET Peshawar, KMU)</option>
+                <option value="islamabad">Islamabad (NUST, FAST, COMSATS, IIUI)</option>
+                <option value="lahore">Lahore (LUMS, UET, FCCU, PU, UCP)</option>
+                <option value="karachi">Karachi (KU, NED, IBA, SZABIST)</option>
+              </select>
+            </div>
+
+            <div class="filter-bar__field">
+              <label for="fbType" class="filter-bar__label">
+                <i class="bi bi-building" aria-hidden="true"></i> Type
+              </label>
+              <select id="fbType" class="input-rr filter-bar__select" aria-label="Filter by room type">
+                <option value="">Any type</option>
+                <option value="room">Private Room</option>
+                <option value="shared-room">Shared Room</option>
+                <option value="hostel">Hostel</option>
+                <option value="apartment">Shared Flat</option>
+                <option value="studio">Studio</option>
+              </select>
+            </div>
+
+            <div class="filter-bar__field">
+              <label for="fbMaxRent" class="filter-bar__label">
+                <i class="bi bi-arrow-up-circle" aria-hidden="true"></i> Max rent
+              </label>
+              <select id="fbMaxRent" class="input-rr filter-bar__select" aria-label="Maximum monthly rent">
+                <option value="">Any budget</option>
+                <option value="8000">Up to Rs. 8,000</option>
+                <option value="12000">Up to Rs. 12,000</option>
+                <option value="18000">Up to Rs. 18,000</option>
+                <option value="25000">Up to Rs. 25,000</option>
+                <option value="40000">Up to Rs. 40,000</option>
+              </select>
+            </div>
+
+            <div class="filter-bar__field filter-bar__field--toggles">
+              <span class="filter-bar__label">Preferences</span>
+              <div class="filter-bar__toggles">
+                <label class="search-pref-toggle filter-bar__toggle" for="fbQuiet">
+                  <input type="checkbox" id="fbQuiet" class="search-pref-toggle__input" />
+                  <span class="search-pref-toggle__track" aria-hidden="true"></span>
+                  <span class="search-pref-toggle__label">
+                    <i class="bi bi-moon-stars" aria-hidden="true"></i> Quiet hours
+                  </span>
+                </label>
+                <label class="search-pref-toggle filter-bar__toggle" for="fbNonSmoker">
+                  <input type="checkbox" id="fbNonSmoker" class="search-pref-toggle__input" />
+                  <span class="search-pref-toggle__track" aria-hidden="true"></span>
+                  <span class="search-pref-toggle__label">
+                    <i class="bi bi-wind" aria-hidden="true"></i> Non-smoker
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results & sort status bar -->
+        <div id="resultsBar" class="results-bar" aria-live="polite" aria-atomic="false">
+          <div class="results-bar__left">
+            <span id="resultsCount" class="results-bar__count" aria-live="polite" aria-atomic="true">
+              11 accommodations available
+            </span>
+            <div id="activePills" class="active-pills" aria-label="Active filters" hidden></div>
+            <button
+              type="button"
+              id="clearAllFilters"
+              class="results-bar__clear"
+              aria-label="Clear all filters"
+              hidden
+            >
+              <i class="bi bi-x-circle" aria-hidden="true"></i> Clear all
+            </button>
+          </div>
+          <div class="results-bar__right">
+            <label for="sortSelect" class="results-bar__sort-label">
+              <i class="bi bi-arrow-down-up" aria-hidden="true"></i>
+              <span>Sort by</span>
+            </label>
+            <select id="sortSelect" class="input-rr results-bar__sort-select" aria-label="Sort listings">
+              <option value="default">Featured</option>
+              <option value="rent-asc">Price: Low to High</option>
+              <option value="rent-desc">Price: High to Low</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Hidden live region for accessibility -->
+        <div id="filterLiveRegion" class="visually-hidden" aria-live="polite"></div>
+
+        <!-- Listing grid (pre-populated with 11 verified interior accommodation cards) -->
+        <div class="listing-grid" id="listingGrid" role="list">
+          <!-- Card 1: Sunlit Studio in University Town -->
+          <article class="card-rr listing-card" data-city="peshawar" data-id="listing-001" role="listitem" aria-label="Sunlit Studio in University Town — Private Studio in University Town, Peshawar">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-1.jpg" alt="Bright study studio with sunlight and private desk in University Town, Peshawar" loading="lazy" decoding="async" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Private Studio</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Peshawar</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-001" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Sunlit Studio in University Town</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">University Town, Peshawar</span>
+                <span class="listing-card__distance" aria-label="0.8 km from University of Peshawar & UET">&nbsp;·&nbsp;0.8 km from University of Peshawar & UET</span>
+              </p>
+              <p class="listing-card__description">Private studio with dedicated workstation, garden view, and solar inverter backup near campus.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Fiber WiFi (30 Mbps)</span></span><span class="listing-card__facility"><i class="bi bi-sun" aria-hidden="true"></i><span>Solar UPS Backup</span></span><span class="listing-card__facility"><i class="bi bi-droplet" aria-hidden="true"></i><span>RO Filtered Water</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-moon-stars" aria-hidden="true"></i>Quiet hours</span><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 12,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">12,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Sunlit Studio in University Town" data-detail-id="listing-001">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Campus View En-suite in Sector H-12 -->
+          <article class="card-rr listing-card" data-city="islamabad" data-id="listing-002" role="listitem" aria-label="Campus View En-suite in Sector H-12 — Private Room in Sector H-12, Islamabad">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-2.jpg" alt="Modern bedroom with Margalla hills view in Sector H-12 Islamabad" loading="lazy" decoding="async" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Private Room</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Islamabad</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-002" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Campus View En-suite in Sector H-12</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Sector H-12, Islamabad</span>
+                <span class="listing-card__distance" aria-label="0.4 km from NUST Main Campus">&nbsp;·&nbsp;0.4 km from NUST Main Campus</span>
+              </p>
+              <p class="listing-card__description">Modern en-suite directly opposite NUST Gate 2 with soundproof windows, study desk, and laundry.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>High-Speed Internet</span></span><span class="listing-card__facility"><i class="bi bi-snow" aria-hidden="true"></i><span>Inverter AC & Heating</span></span><span class="listing-card__facility"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span>24/7 Generator</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-moon-stars" aria-hidden="true"></i>Quiet hours</span><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 16,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">16,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Campus View En-suite in Sector H-12" data-detail-id="listing-002">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Shared Flat near UET Lahore -->
+          <article class="card-rr listing-card" data-city="lahore" data-id="listing-003" role="listitem" aria-label="Shared Flat near UET Lahore — Shared Flat in Canal Road, Lahore">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-3.jpg" alt="Spacious shared flat living room and bedrooms on Canal Road Lahore" loading="lazy" decoding="async" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Shared Flat</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Lahore</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-003" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Shared Flat near UET Lahore</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Canal Road, Lahore</span>
+                <span class="listing-card__distance" aria-label="1.5 km from UET Lahore & Punjab University">&nbsp;·&nbsp;1.5 km from UET Lahore & Punjab University</span>
+              </p>
+              <p class="listing-card__description">Quiet student flat along Canal Road with shared study lounge, kitchen, and high-speed research WiFi.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Unlimited WiFi</span></span><span class="listing-card__facility"><i class="bi bi-egg-fried" aria-hidden="true"></i><span>Equipped Kitchen</span></span><span class="listing-card__facility"><i class="bi bi-car-front" aria-hidden="true"></i><span>Secure Parking</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 8,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">8,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Shared Flat near UET Lahore" data-detail-id="listing-003">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: University Residency near KU -->
+          <article class="card-rr listing-card" data-city="karachi" data-id="listing-004" role="listitem" aria-label="University Residency near KU — Private Room in Gulshan-e-Iqbal, Karachi">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-4.jpg" alt="Airy student accommodation in Gulshan-e-Iqbal Karachi" loading="lazy" decoding="async" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Private Room</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Karachi</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-004" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">University Residency near KU</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Gulshan-e-Iqbal, Karachi</span>
+                <span class="listing-card__distance" aria-label="1.1 km from University of Karachi & NED">&nbsp;·&nbsp;1.1 km from University of Karachi & NED</span>
+              </p>
+              <p class="listing-card__description">Well-ventilated student room with ceiling fan, study desk, and sweet water supply near KU gate.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Shared WiFi</span></span><span class="listing-card__facility"><i class="bi bi-water" aria-hidden="true"></i><span>Sweet Water Line</span></span><span class="listing-card__facility"><i class="bi bi-shield-check" aria-hidden="true"></i><span>CCTV Security</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 7,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">7,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for University Residency near KU" data-detail-id="listing-004">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Quiet Study Room in Sector H-8 -->
+          <article class="card-rr listing-card" data-city="islamabad" data-id="listing-005" role="listitem" aria-label="Quiet Study Room in Sector H-8 — Private Room in Sector H-8, Islamabad">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-8.jpg" alt="Quiet study bedroom in Sector H-8 Islamabad" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Private Room</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Islamabad</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-amber" aria-label="Availability: Semester Intake">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Semester Intake
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-005" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Quiet Study Room in Sector H-8</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Sector H-8, Islamabad</span>
+                <span class="listing-card__distance" aria-label="0.6 km from FAST-NUCES & Shifa College">&nbsp;·&nbsp;0.6 km from FAST-NUCES & Shifa College</span>
+              </p>
+              <p class="listing-card__description">Tranquil room designed for medical and engineering students with common library and solar backup.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Fiber Internet (50 Mbps)</span></span><span class="listing-card__facility"><i class="bi bi-book" aria-hidden="true"></i><span>Common Study Room</span></span><span class="listing-card__facility"><i class="bi bi-sun" aria-hidden="true"></i><span>Solar Power Backup</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-moon-stars" aria-hidden="true"></i>Quiet hours</span><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 14,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">14,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Quiet Study Room in Sector H-8" data-detail-id="listing-005">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 6: Courtyard Suite in Gulberg III -->
+          <article class="card-rr listing-card" data-city="lahore" data-id="listing-006" role="listitem" aria-label="Courtyard Suite in Gulberg III — Private Room in Gulberg III, Lahore">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-3.jpg" alt="Courtyard bedroom suite in Gulberg III Lahore" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Private Room</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Lahore</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-006" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Courtyard Suite in Gulberg III</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Gulberg III, Lahore</span>
+                <span class="listing-card__distance" aria-label="1.2 km from LUMS & FCCU">&nbsp;·&nbsp;1.2 km from LUMS & FCCU</span>
+              </p>
+              <p class="listing-card__description">Colonial residence with attached bath, dual inverter AC, and peaceful study courtyard near LUMS.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Fiber WiFi</span></span><span class="listing-card__facility"><i class="bi bi-snow" aria-hidden="true"></i><span>Dual Inverter AC</span></span><span class="listing-card__facility"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span>Generator Backup</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-moon-stars" aria-hidden="true"></i>Quiet hours</span><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 14,500 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">14,500</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Courtyard Suite in Gulberg III" data-detail-id="listing-006">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 7: Student Hall Room in Hayatabad -->
+          <article class="card-rr listing-card" data-city="peshawar" data-id="listing-007" role="listitem" aria-label="Student Hall Room in Hayatabad — Student Hostel in Hayatabad Phase 3, Peshawar">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-6.jpg" alt="Student hall dormitory room with bunk beds in Hayatabad Peshawar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Student Hostel</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Peshawar</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-007" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Student Hall Room in Hayatabad</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Hayatabad Phase 3, Peshawar</span>
+                <span class="listing-card__distance" aria-label="0.9 km from KMU & IM Sciences">&nbsp;·&nbsp;0.9 km from KMU & IM Sciences</span>
+              </p>
+              <p class="listing-card__description">Executive student residency near KMU and IM Sciences with mess dining option and solar power.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>High-Speed WiFi</span></span><span class="listing-card__facility"><i class="bi bi-sun" aria-hidden="true"></i><span>24/7 Solar Electricity</span></span><span class="listing-card__facility"><i class="bi bi-cup-hot" aria-hidden="true"></i><span>Mess Meals Included</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-moon-stars" aria-hidden="true"></i>Quiet hours</span><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 9,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">9,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Student Hall Room in Hayatabad" data-detail-id="listing-007">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 8: Loft Studio in DHA Phase 5 -->
+          <article class="card-rr listing-card" data-city="karachi" data-id="listing-008" role="listitem" aria-label="Loft Studio in DHA Phase 5 — Studio Apartment in DHA Phase 5, Karachi">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-13.jpg" alt="Modern loft studio apartment in DHA Phase 5 Karachi" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Studio Apartment</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Karachi</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-amber" aria-label="Availability: Accepting Inquiries">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Accepting Inquiries
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-008" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Loft Studio in DHA Phase 5</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">DHA Phase 5, Karachi</span>
+                <span class="listing-card__distance" aria-label="2 km from IBA City Campus & SZABIST">&nbsp;·&nbsp;2 km from IBA City Campus & SZABIST</span>
+              </p>
+              <p class="listing-card__description">Modern studio tailored for graduate students with private kitchenette, inverter AC, and dedicated fiber.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>100 Mbps Dedicated Fiber</span></span><span class="listing-card__facility"><i class="bi bi-snow" aria-hidden="true"></i><span>Inverter AC</span></span><span class="listing-card__facility"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span>100% Standby Generator</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 22,000 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">22,000</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Loft Studio in DHA Phase 5" data-detail-id="listing-008">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 9: Academic Quad Room in Johar Town -->
+          <article class="card-rr listing-card" data-city="lahore" data-id="listing-009" role="listitem" aria-label="Academic Quad Room in Johar Town — Private Room in Johar Town, Lahore">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-2.jpg" alt="Student room near UCP in Johar Town Lahore" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Private Room</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Lahore</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-009" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Academic Quad Room in Johar Town</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Johar Town, Lahore</span>
+                <span class="listing-card__distance" aria-label="0.7 km from UCP & UMT">&nbsp;·&nbsp;0.7 km from UCP & UMT</span>
+              </p>
+              <p class="listing-card__description">Affordable, clean room right behind UCP campus with attached bath, solar UPS, and bike parking.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>WiFi (30 Mbps)</span></span><span class="listing-card__facility"><i class="bi bi-sun" aria-hidden="true"></i><span>Solar UPS Backup</span></span><span class="listing-card__facility"><i class="bi bi-water" aria-hidden="true"></i><span>Hot Water Geyser</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-moon-stars" aria-hidden="true"></i>Quiet hours</span><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 10,500 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">10,500</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Academic Quad Room in Johar Town" data-detail-id="listing-009">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 10: Triple Sharing Hostel in Sector G-11 -->
+          <article class="card-rr listing-card" data-city="islamabad" data-id="listing-010" role="listitem" aria-label="Triple Sharing Hostel in Sector G-11 — Shared Room in Sector G-11, Islamabad">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-6.jpg" alt="Triple sharing student hostel room with bunk beds in Sector G-11 Islamabad" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Shared Room</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Islamabad</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-010" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Triple Sharing Hostel in Sector G-11</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Sector G-11, Islamabad</span>
+                <span class="listing-card__distance" aria-label="1.8 km from International Islamic University (IIUI)">&nbsp;·&nbsp;1.8 km from International Islamic University (IIUI)</span>
+              </p>
+              <p class="listing-card__description">Economical student hostel with 3 daily meals, laundry, fiber internet, and direct Metro Bus access.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Hostel WiFi</span></span><span class="listing-card__facility"><i class="bi bi-cup-hot" aria-hidden="true"></i><span>3 Daily Meals</span></span><span class="listing-card__facility"><i class="bi bi-bus-front" aria-hidden="true"></i><span>Metro Bus Proximity</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 5,500 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">5,500</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Triple Sharing Hostel in Sector G-11" data-detail-id="listing-010">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 11: Budget Student Hostel in Board Bazaar -->
+          <article class="card-rr listing-card" data-city="peshawar" data-id="listing-011" role="listitem" aria-label="Budget Student Hostel in Board Bazaar — Student Hostel in Board Bazaar, Peshawar">
+            <div class="card-rr__image listing-card__image-wrap">
+              <img src="images/listings/room-6.jpg" alt="Budget student accommodation near Islamia College Peshawar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23F4EFEA%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22260%22%20font-family%3D%22sans-serif%22%20font-size%3D%2216%22%20fill%3D%22%231C3B2B%22%20text-anchor%3D%22middle%22%20opacity%3D%220.6%22%3EROOMRENT%3C%2Ftext%3E%3C%2Fsvg%3E';" />
+              <div class="card-rr__image-overlay" aria-hidden="true"></div>
+              <span class="card-rr__image-tag" aria-hidden="true">Student Hostel</span>
+              <span class="card-rr__city-tag" aria-hidden="true">Peshawar</span>
+            </div>
+            <div class="card-rr__body listing-card__body">
+              <div class="listing-card__topline">
+                <span class="tag-rr tag-rr-green" aria-label="Availability: Available">
+                  <span class="tag-rr__dot" aria-hidden="true"></span>
+                  Available
+                </span>
+                <button class="listing-card__save" aria-label="Save this listing" aria-pressed="false" title="Save this listing" data-listing-id="listing-011" type="button">
+                  <i class="bi bi-bookmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <h3 class="card-rr__title listing-card__title">Budget Student Hostel in Board Bazaar</h3>
+              <p class="listing-card__location">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span class="listing-card__neighbourhood">Board Bazaar, Peshawar</span>
+                <span class="listing-card__distance" aria-label="0.5 km from Agriculture University & Islamia College">&nbsp;·&nbsp;0.5 km from Agriculture University & Islamia College</span>
+              </p>
+              <p class="listing-card__description">Budget student room adjacent to Islamia College and Agriculture University, 2 min to BRT station.</p>
+              <div class="listing-card__facilities" aria-label="Facilities"><span class="listing-card__facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Free WiFi</span></span><span class="listing-card__facility"><i class="bi bi-bus-front" aria-hidden="true"></i><span>BRT Station (2 min)</span></span><span class="listing-card__facility"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Secure Gate Access</span></span></div>
+              <div class="listing-card__lifestyle" aria-label="Lifestyle preferences"><span class="listing-card__lifestyle-tag"><i class="bi bi-wind" aria-hidden="true"></i>Non-smoker</span></div>
+              <div class="listing-card__footer">
+                <div class="listing-card__price-wrap">
+                  <span class="price-rr" aria-label="Rs. 6,500 per month">
+                    <span class="price-rr__prefix" aria-hidden="true">Rs.</span>
+                    <span class="price-rr__amount" aria-hidden="true">6,500</span>
+                    <span class="price-rr__period" aria-hidden="true">/month</span>
+                  </span>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta" aria-label="View details for Budget Student Hostel in Board Bazaar" data-detail-id="listing-011">
+                  <span>View Details</span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </section>
+    <!-- /featured -->
+
+
+    <!-- ============================================================
+         HOW IT WORKS (Editorial 3-Step Process)
+    ============================================================= -->
+    <section class="section-rr hiw-section" id="how-it-works" aria-labelledby="hiw-heading">
+      <div class="container-rr">
+
+        <header class="section-header">
+          <p class="type-overline">Simple &amp; Direct</p>
+          <h2 class="type-h1 section-header__title" id="hiw-heading">Finding your student space is straightforward</h2>
+          <p class="type-body-lg section-header__sub">
+            No agent brokerage markups. No complicated deposit hurdles. Designed specifically for university students.
+          </p>
+        </header>
+
+        <ol class="hiw-steps" role="list">
+
+          <li class="hiw-step">
+            <div class="hiw-step__header">
+              <span class="hiw-step__number">01</span>
+              <div class="hiw-step__icon-wrap" aria-hidden="true">
+                <i class="bi bi-compass"></i>
+              </div>
+            </div>
+            <div class="hiw-step__body">
+              <h3 class="hiw-step__title">Search by campus proximity</h3>
+              <p class="hiw-step__text">
+                Filter by university, budget ceiling, room layout, and living habits like quiet study hours or non-smoking preferences.
+              </p>
+            </div>
+          </li>
+
+          <li class="hiw-step">
+            <div class="hiw-step__header">
+              <span class="hiw-step__number">02</span>
+              <div class="hiw-step__icon-wrap" aria-hidden="true">
+                <i class="bi bi-bookmark-check"></i>
+              </div>
+            </div>
+            <div class="hiw-step__body">
+              <h3 class="hiw-step__title">Inspect photos &amp; shortlist</h3>
+              <p class="hiw-step__text">
+                Review high-resolution multi-view room photography, utility backups, and walk-times to lectures. Save your favorite spaces to your personal shortlist.
+              </p>
+            </div>
+          </li>
+
+          <li class="hiw-step">
+            <div class="hiw-step__header">
+              <span class="hiw-step__number">03</span>
+              <div class="hiw-step__icon-wrap" aria-hidden="true">
+                <i class="bi bi-chat-text"></i>
+              </div>
+            </div>
+            <div class="hiw-step__body">
+              <h3 class="hiw-step__title">Connect directly with hosts</h3>
+              <p class="hiw-step__text">
+                Send inquiries directly to the property host or current student flatmates. Schedule in-person viewings and finalize arrangements directly.
+              </p>
+            </div>
+          </li>
+
+        </ol>
+
+      </div>
+    </section>
+    <!-- /how it works -->
+
+
+    <!-- ============================================================
+         CTA BAND — LIST YOUR PROPERTY
+    ============================================================= -->
+    <section class="cta-band" aria-label="Invite property owners to list">
+      <div class="container-rr cta-band__inner">
+        <div class="cta-band__content">
+          <p class="type-overline cta-band__overline">Host with RoomRent</p>
+          <h2 class="cta-band__title">Have an accommodation near university campus?</h2>
+          <p class="cta-band__body">
+            Connect directly with verified students seeking reliable living spaces. It takes minutes to publish a listing, manage availability, and respond to incoming inquiries.
+          </p>
+        </div>
+        <div class="cta-band__actions">
+          <a href="auth.html#signup" class="btn-rr btn-rr-primary btn-rr-lg">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+            <span>List an Accommodation</span>
+          </a>
+          <a href="#how-it-works" class="btn-rr btn-rr-ghost btn-rr-lg cta-band__ghost-link">
+            <span>Learn How It Works</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <!-- /main -->
+
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================= -->
+  <footer class="rr-footer" role="contentinfo">
+    <div class="container-rr">
+
+      <div class="rr-footer__grid">
+
+        <!-- Brand column -->
+        <div class="rr-footer__brand">
+          <a href="index.html" class="rr-navbar__brand rr-footer__brand-link" aria-label="RoomRent home">
+            <span class="rr-navbar__logo" aria-hidden="true">
+              <i class="bi bi-house-door-fill"></i>
+            </span>
+            <span class="rr-navbar__wordmark">RoomRent</span>
+          </a>
+          <p class="rr-footer__tagline">
+            Thoughtful student accommodation in Pakistan, designed for campus life.
+          </p>
+          <div class="rr-footer__socials">
+            <a href="#" class="rr-footer__social-link" aria-label="RoomRent on Instagram">
+              <i class="bi bi-instagram" aria-hidden="true"></i>
+            </a>
+            <a href="#" class="rr-footer__social-link" aria-label="RoomRent on Facebook">
+              <i class="bi bi-facebook" aria-hidden="true"></i>
+            </a>
+            <a href="#" class="rr-footer__social-link" aria-label="RoomRent on LinkedIn">
+              <i class="bi bi-linkedin" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Links columns -->
+        <nav class="rr-footer__nav-col" aria-label="Find accommodation links">
+          <h4 class="rr-footer__nav-heading">Academic Cities</h4>
+          <ul role="list">
+            <li><a href="#featured">Lahore Student Rooms</a></li>
+            <li><a href="#featured">Islamabad Hostels</a></li>
+            <li><a href="#featured">Karachi Flatshares</a></li>
+            <li><a href="#featured">Peshawar Town Living</a></li>
+          </ul>
+        </nav>
+
+        <nav class="rr-footer__nav-col" aria-label="Property owner links">
+          <h4 class="rr-footer__nav-heading">For Landlords &amp; Hosts</h4>
+          <ul role="list">
+            <li><a href="auth.html#signup">Create a Listing</a></li>
+            <li><a href="seller.html">Host Dashboard</a></li>
+            <li><a href="dashboard.html">Student Mode Switcher</a></li>
+            <li><a href="#how-it-works">Listing Standards</a></li>
+          </ul>
+        </nav>
+
+        <nav class="rr-footer__nav-col" aria-label="Company and support links">
+          <h4 class="rr-footer__nav-heading">RoomRent Collective</h4>
+          <ul role="list">
+            <li><a href="#">About RoomRent</a></li>
+            <li><a href="#">Student Support</a></li>
+            <li><a href="#">Privacy Commitment</a></li>
+            <li><a href="#">Terms of Living</a></li>
+          </ul>
+        </nav>
+
+      </div>
+
+      <div class="rr-footer__bottom">
+        <p class="rr-footer__copyright">
+          &copy; <span id="footerYear"></span> RoomRent. Built for Pakistani university students.
+        </p>
+        <p class="rr-footer__disclaimer">
+          All illustrative demo accommodations shown with standardized PKR rents.
+        </p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       ROOM DETAIL MODAL
+  ============================================================= -->
+  <div
+    id="roomDetailModal"
+    class="rd-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rdModalTitle"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="rd-modal__backdrop" id="rdBackdrop" aria-hidden="true"></div>
+    <div class="rd-modal__container" role="document">
+      <button
+        class="rd-modal__close"
+        id="rdClose"
+        type="button"
+        aria-label="Close accommodation details"
+        title="Close (Esc)"
+      >
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+      <div class="rd-modal__body" id="rdModalBody"></div>
+    </div>
+  </div>
+
+  <!-- GSAP 3 & ScrollTrigger (Local with CDN fallback) -->
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
+
+  <!-- Bootstrap 5 JS (Local) -->
+  <script src="js/vendor/bootstrap.bundle.min.js" defer></script>
+
+  <!-- Main landing page script -->
+  <script src="js/main.js" type="module"></script>
+  <script src="js/file-fallback.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RoomRent Admin Console — Manage users, room approvals, moderation reports, and student or landlord verifications." />
+  <title>Admin Console — RoomRent</title>
+
+  <!-- Google Fonts: DM Serif Display + Plus Jakarta Sans + DM Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/vendor/bootstrap.min.css" />
+  <link rel="stylesheet" href="css/vendor/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+
+  <!-- Apply saved Light/Dark theme before paint -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('rr_theme_v1') || localStorage.getItem('rr_dash_theme_v1');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body class="dash-page admin-page">
+
+  <div class="dash-shell">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+    <aside class="dash-sidebar admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+
+      <div class="admin-sidebar-head">
+        <a href="admin.html" class="admin-brand" aria-label="RoomRent Admin Console">
+          <span class="admin-brand__logo" aria-hidden="true">
+            <i class="bi bi-shield-check"></i>
+          </span>
+          <span class="admin-brand__text">
+            <span class="admin-brand__name">RoomRent</span>
+            <span class="admin-brand__sub">Admin Console</span>
+          </span>
+        </a>
+        <button type="button" class="admin-sidebar-close" id="adminSidebarClose" aria-label="Close navigation menu">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Admin Profile Summary -->
+      <div class="admin-profile">
+        <div class="admin-profile__avatar" aria-hidden="true">AT</div>
+        <div class="admin-profile__info">
+          <p class="admin-profile__name">Amina Tariq</p>
+          <p class="admin-profile__role">Demo Platform Moderator</p>
+        </div>
+      </div>
+
+      <!-- Primary Sidebar Nav -->
+      <nav class="dash-nav" aria-label="Admin sections">
+
+        <div class="admin-nav-label">Moderation</div>
+
+        <button type="button" class="dash-nav__item is-active" data-admin-nav="overview" aria-current="page">
+          <i class="bi bi-grid-1x2 dash-nav__icon" aria-hidden="true"></i>
+          <span>Overview</span>
+        </button>
+
+        <button type="button" class="dash-nav__item" data-admin-nav="users">
+          <i class="bi bi-people dash-nav__icon" aria-hidden="true"></i>
+          <span>Users</span>
+          <span class="admin-nav-badge" id="navBadgeUsers">0</span>
+        </button>
+
+        <button type="button" class="dash-nav__item" data-admin-nav="listings">
+          <i class="bi bi-houses dash-nav__icon" aria-hidden="true"></i>
+          <span>Listings</span>
+          <span class="admin-nav-badge admin-nav-badge--warn" id="navBadgePending">0</span>
+        </button>
+
+        <button type="button" class="dash-nav__item" data-admin-nav="reports">
+          <i class="bi bi-flag dash-nav__icon" aria-hidden="true"></i>
+          <span>Reports</span>
+          <span class="admin-nav-badge admin-nav-badge--danger" id="navBadgeReports">0</span>
+        </button>
+
+        <button type="button" class="dash-nav__item" data-admin-nav="verification">
+          <i class="bi bi-patch-check dash-nav__icon" aria-hidden="true"></i>
+          <span>Verification</span>
+          <span class="admin-nav-badge admin-nav-badge--warn" id="navBadgeVerify">0</span>
+        </button>
+
+        <div class="admin-nav-label">Console</div>
+
+        <button type="button" class="dash-nav__item" data-admin-nav="settings">
+          <i class="bi bi-sliders dash-nav__icon" aria-hidden="true"></i>
+          <span>Settings</span>
+        </button>
+
+        <a href="index.html" class="dash-nav__item">
+          <i class="bi bi-box-arrow-up-right dash-nav__icon" aria-hidden="true"></i>
+          <span>Public Website</span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="admin-sidebar-footer">
+        <button type="button" class="admin-reset-btn" id="adminResetDemoBtn">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Mobile drawer overlay -->
+    <div class="dash-overlay" id="adminOverlay" aria-hidden="true"></div>
+
+    <!-- ── MAIN CONTENT ────────────────────────────────────────── -->
+    <div class="dash-main">
+
+      <!-- Demo Mode Banner -->
+      <div class="admin-demo-banner" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span>
+          <strong>Demo Admin Mode</strong> — Using sample frontend data stored locally in your browser. No Supabase backend is connected yet.
+        </span>
+      </div>
+
+      <!-- Sticky Topbar -->
+      <header class="dash-topbar admin-topbar" role="banner">
+        <button
+          type="button"
+          class="admin-toggle-btn"
+          id="adminSidebarToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="adminSidebar"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <h1 class="admin-topbar__title" id="adminTopbarTitle">Overview</h1>
+
+        <div class="admin-topbar__right">
+          <span class="admin-env-pill">
+            <span class="admin-env-dot" aria-hidden="true"></span>
+            Demo Data
+          </span>
+          <button
+            type="button"
+            class="admin-theme-btn"
+            id="adminThemeToggle"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Switch to dark mode"
+            title="Switch to dark mode"
+          >
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <span class="admin-theme-btn__label">Dark</span>
+          </button>
+          <a href="index.html" class="btn-rr btn-rr-secondary btn-rr-sm admin-topbar__home">
+            <i class="bi bi-house" aria-hidden="true"></i>
+            <span>Public Site</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Active Admin Views -->
+      <main class="dash-content admin-content" id="adminContent">
+
+        <!-- ======================================================
+             1. OVERVIEW SECTION
+        ======================================================= -->
+        <section class="admin-section" id="sec-overview" data-admin-section="overview">
+          <div class="admin-page-header">
+            <div>
+              <p class="admin-eyebrow">Platform Summary · Demo Console</p>
+              <h2 class="admin-page-title">Moderation Overview</h2>
+              <p class="admin-page-sub">Live metrics across demo users, campus listings, approval queues, and safety reports.</p>
+            </div>
+            <div class="admin-header-actions">
+              <button type="button" class="btn-rr btn-rr-primary btn-rr-sm" data-admin-jump="listings">
+                <i class="bi bi-check2-square" aria-hidden="true"></i> Review Pending Rooms
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Row -->
+          <div class="admin-kpi-grid">
+            <button type="button" class="stat-card admin-kpi-card" data-admin-jump="users">
+              <div class="admin-kpi-top">
+                <span class="stat-card__label">Total Users</span>
+                <span class="admin-kpi-icon admin-kpi-icon--green"><i class="bi bi-people" aria-hidden="true"></i></span>
+              </div>
+              <p class="stat-card__value" id="kpiTotalUsers">0</p>
+              <p class="admin-kpi-sub" id="kpiUsersSub">Students &amp; hosts (demo)</p>
+            </button>
+
+            <button type="button" class="stat-card admin-kpi-card" data-admin-jump="listings">
+              <div class="admin-kpi-top">
+                <span class="stat-card__label">Room Listings</span>
+                <span class="admin-kpi-icon admin-kpi-icon--blue"><i class="bi bi-houses" aria-hidden="true"></i></span>
+              </div>
+              <p class="stat-card__value" id="kpiTotalListings">0</p>
+              <p class="admin-kpi-sub" id="kpiListingsSub">Approved &amp; queued</p>
+            </button>
+
+            <button type="button" class="stat-card admin-kpi-card" data-admin-jump="listings" data-preset-filter="pending">
+              <div class="admin-kpi-top">
+                <span class="stat-card__label">Pending Approvals</span>
+                <span class="admin-kpi-icon admin-kpi-icon--amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+              </div>
+              <p class="stat-card__value" id="kpiPendingListings">0</p>
+              <p class="admin-kpi-sub" id="kpiPendingSub">Awaiting host check</p>
+            </button>
+
+            <button type="button" class="stat-card admin-kpi-card" data-admin-jump="reports">
+              <div class="admin-kpi-top">
+                <span class="stat-card__label">Reported Listings</span>
+                <span class="admin-kpi-icon admin-kpi-icon--red"><i class="bi bi-flag" aria-hidden="true"></i></span>
+              </div>
+              <p class="stat-card__value" id="kpiOpenReports">0</p>
+              <p class="admin-kpi-sub" id="kpiReportsSub">Open user complaints</p>
+            </button>
+          </div>
+
+          <!-- Two-column Overview Panels -->
+          <div class="admin-overview-grid">
+            <div class="admin-card">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">Pending Room Approvals</h3>
+                  <p class="admin-card__sub">Approve or reject newly submitted campus accommodations.</p>
+                </div>
+                <button type="button" class="btn-rr btn-rr-ghost btn-rr-sm" data-admin-jump="listings">
+                  View all <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="admin-card__body" id="overviewPendingListings"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">University Hubs Distribution</h3>
+                  <p class="admin-card__sub">Listings breakdown by campus region (demo data).</p>
+                </div>
+              </div>
+              <div class="admin-card__body" id="overviewCityBreakdown"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">Recent User Complaints</h3>
+                  <p class="admin-card__sub">Flagged listings requiring moderator attention.</p>
+                </div>
+                <button type="button" class="btn-rr btn-rr-ghost btn-rr-sm" data-admin-jump="reports">
+                  Manage <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="admin-card__body" id="overviewRecentReports"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">Verification Queue</h3>
+                  <p class="admin-card__sub">Student campus IDs and landlord ownership docs.</p>
+                </div>
+                <button type="button" class="btn-rr btn-rr-ghost btn-rr-sm" data-admin-jump="verification">
+                  Review <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="admin-card__body" id="overviewVerificationQueue"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================
+             2. USER MANAGEMENT SECTION
+        ======================================================= -->
+        <section class="admin-section" id="sec-users" data-admin-section="users" hidden>
+          <div class="admin-page-header">
+            <div>
+              <p class="admin-eyebrow">Directory · Demo Accounts</p>
+              <h2 class="admin-page-title">User Management</h2>
+              <p class="admin-page-sub">Search registered students and property hosts, inspect status, and moderate account access.</p>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="admin-search-box">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="userSearchInput"
+                class="input-rr admin-input"
+                placeholder="Search by name, email, city, or university…"
+                aria-label="Search users"
+              />
+            </div>
+            <div class="admin-filter-group">
+              <select id="userRoleFilter" class="form-select admin-select" aria-label="Filter users by role">
+                <option value="all">All Roles</option>
+                <option value="student">Students</option>
+                <option value="host">Property Owners</option>
+              </select>
+              <select id="userStatusFilter" class="form-select admin-select" aria-label="Filter users by status">
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending Verification</option>
+                <option value="suspended">Suspended</option>
+              </select>
+              <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm" id="userFilterResetBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-table-wrap">
+              <table class="admin-table" aria-label="Users directory">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Campus / City</th>
+                    <th>Verification</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <div class="admin-empty" id="usersEmptyState" hidden>
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <p class="admin-empty__title">No users match those filters</p>
+              <p class="admin-empty__sub">Try clearing the search query or switching role filters.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================
+             3. ROOM MANAGEMENT SECTION
+        ======================================================= -->
+        <section class="admin-section" id="sec-listings" data-admin-section="listings" hidden>
+          <div class="admin-page-header">
+            <div>
+              <p class="admin-eyebrow">Inventory Moderation · Demo Listings</p>
+              <h2 class="admin-page-title">Room Management</h2>
+              <p class="admin-page-sub">Inspect property photos, monthly rent, and host notes before approving or rejecting listings.</p>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="admin-search-box">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="listingSearchInput"
+                class="input-rr admin-input"
+                placeholder="Search rooms, neighbourhoods, or hosts…"
+                aria-label="Search room listings"
+              />
+            </div>
+            <div class="admin-filter-group">
+              <select id="listingCityFilter" class="form-select admin-select" aria-label="Filter listings by city">
+                <option value="all">All Cities</option>
+                <option value="Peshawar">Peshawar</option>
+                <option value="Islamabad">Islamabad</option>
+                <option value="Lahore">Lahore</option>
+                <option value="Karachi">Karachi</option>
+              </select>
+              <select id="listingStatusFilter" class="form-select admin-select" aria-label="Filter listings by approval status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending Approval</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-listings-grid" id="adminListingsGrid"></div>
+          <div class="admin-card admin-empty" id="listingsEmptyState" hidden>
+            <i class="bi bi-houses" aria-hidden="true"></i>
+            <p class="admin-empty__title">No listings match your filter</p>
+            <p class="admin-empty__sub">Switch city or status filter to view other submitted accommodations.</p>
+          </div>
+        </section>
+
+        <!-- ======================================================
+             4. REPORTS SECTION
+        ======================================================= -->
+        <section class="admin-section" id="sec-reports" data-admin-section="reports" hidden>
+          <div class="admin-page-header">
+            <div>
+              <p class="admin-eyebrow">Trust &amp; Safety · Demo Complaints</p>
+              <h2 class="admin-page-title">Reports &amp; Complaints</h2>
+              <p class="admin-page-sub">Review student complaints about misleading pricing, unverified photos, or safety rules.</p>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="admin-search-box">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="reportSearchInput"
+                class="input-rr admin-input"
+                placeholder="Search complaints, listing titles, or reporters…"
+                aria-label="Search reports"
+              />
+            </div>
+            <div class="admin-filter-group">
+              <select id="reportStatusFilter" class="form-select admin-select" aria-label="Filter reports by status">
+                <option value="all">All Reports</option>
+                <option value="pending">Pending</option>
+                <option value="resolved">Resolved</option>
+                <option value="dismissed">Dismissed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-stack" id="adminReportsList"></div>
+          <div class="admin-card admin-empty" id="reportsEmptyState" hidden>
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <p class="admin-empty__title">No complaints match your filter</p>
+            <p class="admin-empty__sub">All matching safety reports have been handled.</p>
+          </div>
+        </section>
+
+        <!-- ======================================================
+             5. VERIFICATION SECTION
+        ======================================================= -->
+        <section class="admin-section" id="sec-verification" data-admin-section="verification" hidden>
+          <div class="admin-page-header">
+            <div>
+              <p class="admin-eyebrow">Identity &amp; Campus Checks · Demo Queue</p>
+              <h2 class="admin-page-title">Verification Requests</h2>
+              <p class="admin-page-sub">Approve or decline student campus cards (.edu.pk) and property-owner ownership documents.</p>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="admin-search-box">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="verifySearchInput"
+                class="input-rr admin-input"
+                placeholder="Search applicant name, ID ref, or campus…"
+                aria-label="Search verification requests"
+              />
+            </div>
+            <div class="admin-filter-group">
+              <select id="verifyTypeFilter" class="form-select admin-select" aria-label="Filter by applicant type">
+                <option value="all">Students &amp; Owners</option>
+                <option value="student">Student Verification</option>
+                <option value="owner">Property Owner Verification</option>
+              </select>
+              <select id="verifyStatusFilter" class="form-select admin-select" aria-label="Filter verification status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-stack" id="adminVerificationList"></div>
+          <div class="admin-card admin-empty" id="verifyEmptyState" hidden>
+            <i class="bi bi-patch-check" aria-hidden="true"></i>
+            <p class="admin-empty__title">No verification requests match</p>
+            <p class="admin-empty__sub">Adjust filters to inspect completed or rejected requests.</p>
+          </div>
+        </section>
+
+        <!-- ======================================================
+             6. SETTINGS SECTION
+        ======================================================= -->
+        <section class="admin-section" id="sec-settings" data-admin-section="settings" hidden>
+          <div class="admin-page-header">
+            <div>
+              <p class="admin-eyebrow">Preferences · Local Demo Storage</p>
+              <h2 class="admin-page-title">Admin Settings</h2>
+              <p class="admin-page-sub">Configure theme appearance, moderation workflow rules, and local demo dataset state.</p>
+            </div>
+          </div>
+
+          <div class="admin-settings-grid">
+            <div class="admin-card">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">Appearance &amp; Theme</h3>
+                  <p class="admin-card__sub">Saved in localStorage and shared across RoomRent pages.</p>
+                </div>
+              </div>
+              <div class="admin-card__body">
+                <div class="admin-setting-row">
+                  <div>
+                    <p class="admin-setting-title">Color Theme</p>
+                    <p class="admin-setting-desc">Switch between warm architectural ivory and deep obsidian emerald.</p>
+                  </div>
+                  <div class="admin-theme-pills" role="group" aria-label="Select theme mode">
+                    <button type="button" class="btn-rr btn-rr-sm" id="settingsThemeLight">
+                      <i class="bi bi-sun" aria-hidden="true"></i> Light
+                    </button>
+                    <button type="button" class="btn-rr btn-rr-sm" id="settingsThemeDark">
+                      <i class="bi bi-moon-stars" aria-hidden="true"></i> Dark
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">Moderation Rules (Demo)</h3>
+                  <p class="admin-card__sub">Local policy toggles persisted across browser refreshes.</p>
+                </div>
+              </div>
+              <div class="admin-card__body admin-settings-stack">
+                <label class="admin-switch-row">
+                  <span>
+                    <strong class="admin-setting-title d-block">Require approval before publishing rooms</strong>
+                    <span class="admin-setting-desc">New property submissions stay in Pending until reviewed by an admin.</span>
+                  </span>
+                  <input type="checkbox" class="admin-switch-input" id="settingManualApproval" />
+                </label>
+
+                <label class="admin-switch-row">
+                  <span>
+                    <strong class="admin-setting-title d-block">Highlight listings with open complaints</strong>
+                    <span class="admin-setting-desc">Pin listings with unresolved reports inside the moderation queue.</span>
+                  </span>
+                  <input type="checkbox" class="admin-switch-input" id="settingAutoHighlightReports" />
+                </label>
+
+                <label class="admin-switch-row">
+                  <span>
+                    <strong class="admin-setting-title d-block">Require .edu.pk or Student ID for verified badge</strong>
+                    <span class="admin-setting-desc">Enforce campus verification before unlocking instant host messaging.</span>
+                  </span>
+                  <input type="checkbox" class="admin-switch-input" id="settingRequireCampusId" />
+                </label>
+              </div>
+            </div>
+
+            <div class="admin-card admin-card--full">
+              <div class="admin-card__header">
+                <div>
+                  <h3 class="admin-card__title">Demo Data &amp; Backend Status</h3>
+                  <p class="admin-card__sub">Frontend-only prototype — restore initial sample records at any time.</p>
+                </div>
+              </div>
+              <div class="admin-card__body admin-setting-row">
+                <div>
+                  <p class="admin-setting-title">Reset Local Admin Demo Store</p>
+                  <p class="admin-setting-desc">Clears your test approvals, rejections, suspensions, and report actions back to defaults.</p>
+                </div>
+                <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm" id="settingsResetBtn">
+                  <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restore Default Demo Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Footer -->
+      <footer class="admin-footer" role="contentinfo">
+        <p class="admin-footer__copy">
+          &copy; <span id="adminFooterYear">2026</span> RoomRent Admin Console · Frontend-Only Demo Data
+        </p>
+        <div class="admin-footer__links">
+          <a href="index.html">Public Website</a>
+          <a href="auth.html">Sign In Page</a>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Detail Modal (Inspect Listing / Report) -->
+  <div
+    id="adminDetailModal"
+    class="admin-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adminModalTitle"
+    aria-hidden="true"
+    hidden
+  >
+    <div class="admin-modal__backdrop" id="adminModalBackdrop"></div>
+    <div class="admin-modal__dialog" role="document">
+      <div class="admin-modal__header">
+        <h3 class="admin-modal__title" id="adminModalTitle">Listing Inspection</h3>
+        <button type="button" class="admin-modal__close" id="adminModalClose" aria-label="Close modal">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="admin-modal__body" id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/admin-dashboard.js" defer></script>
+</body>
+</html>

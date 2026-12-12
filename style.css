@@ -1,0 +1,1812 @@
+/* =============================================================
+   RoomRent — Global Design Tokens & Base Styles
+   Phase 1 — Visual Foundation
+   ============================================================= */
+
+/* ---------------------------------------------------------------
+   0. Google Fonts Import
+   DM Serif Display (editorial serif) + Plus Jakarta Sans (body UI) + DM Mono (PKR prices)
+--------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+
+/* ---------------------------------------------------------------
+   1. Color Tokens — Premium Editorial Real Estate Palette
+--------------------------------------------------------------- */
+:root {
+
+  /* Backgrounds — Warm Ivory & Architectural Off-White */
+  --clr-bg:              #FAF7F2;
+  --clr-bg-alt:          #F4EFEA;
+  --clr-surface:         #FFFFFF;
+  --clr-surface-raised:  #FDFCFA;
+  --clr-border:          #E5DFD5;
+  --clr-border-subtle:   #F0ECE5;
+
+  /* Primary — Deep Heritage Forest Green */
+  --clr-primary:         #1C3B2B;
+  --clr-primary-light:   #2E5A44;
+  --clr-primary-xlight:  #EAF2EC;
+  --clr-primary-dark:    #11251B;
+
+  /* Accent — Warm Amber Bronze */
+  --clr-accent:          #A3733E;
+  --clr-accent-light:    #F5EDE1;
+
+  /* Muted Olive Accent */
+  --clr-olive:           #5E6F56;
+  --clr-olive-light:     #DFE7DC;
+
+  /* Typography — Refined Charcoal */
+  --clr-text-primary:    #18181A;
+  --clr-text-secondary:  #2D2D32;
+  --clr-text-muted:      #4E4E56;
+  --clr-text-inverse:    #FAF7F2;
+
+  /* Semantic */
+  --clr-danger:          #B83A2C;
+  --clr-warning:         #D97724;
+  --clr-success:         #23864F;
+
+  /* Utility */
+  --clr-overlay:         rgba(24, 24, 26, 0.48);
+  --clr-scrim:           rgba(24, 24, 26, 0.05);
+}
+
+
+/* ---------------------------------------------------------------
+   2. Typography Tokens
+--------------------------------------------------------------- */
+:root {
+  /* Families */
+  --font-display:  'DM Serif Display', Georgia, serif;
+  --font-body:     'Plus Jakarta Sans', 'Inter', -apple-system, system-ui, sans-serif;
+  --font-mono:     'DM Mono', 'Courier New', monospace;
+
+  /* Scale */
+  --text-display:  3.5rem;     /* 56px — hero headline */
+  --text-h1:       2.75rem;    /* 44px — section title */
+  --text-h2:       2rem;       /* 32px — sub-section title */
+  --text-h3:       1.375rem;   /* 22px — card / feature head */
+  --text-h4:       1.125rem;   /* 18px — minor headings */
+  --text-body-lg:  1.0625rem;  /* 17px — intro paragraphs */
+  --text-body:     1rem;       /* 16px — standard body */
+  --text-sm:       0.875rem;   /* 14px — captions / meta / facilities */
+  --text-xs:       0.8125rem;  /* 13px — tags / badges / micro-labels */
+  --text-price:    1.35rem;    /* 21.6px — PKR prices */
+}
+
+
+/* ---------------------------------------------------------------
+   3. Spacing Tokens (8px grid)
+--------------------------------------------------------------- */
+:root {
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+  --space-24:  96px;
+  --space-32:  128px;
+}
+
+
+/* ---------------------------------------------------------------
+   4. Border Radius Tokens
+--------------------------------------------------------------- */
+:root {
+  --radius-sm:     6px;
+  --radius-md:     10px;
+  --radius-lg:     16px;
+  --radius-xl:     24px;
+  --radius-2xl:    32px;
+  --radius-pill:   999px;
+  --radius-circle: 50%;
+}
+
+
+/* ---------------------------------------------------------------
+   5. Shadow System (Warm-tinted architectural shadows)
+--------------------------------------------------------------- */
+:root {
+  --shadow-xs:       0 1px 3px rgba(35, 30, 24, 0.05);
+  --shadow-sm:       0 2px 8px rgba(35, 30, 24, 0.06),
+                     0 1px 2px rgba(35, 30, 24, 0.03);
+  --shadow-md:       0 6px 20px rgba(35, 30, 24, 0.08),
+                     0 2px 4px rgba(35, 30, 24, 0.04);
+  --shadow-lg:       0 14px 38px rgba(35, 30, 24, 0.10),
+                     0 4px 10px rgba(35, 30, 24, 0.04);
+  --shadow-xl:       0 24px 54px rgba(35, 30, 24, 0.13),
+                     0 8px 16px rgba(35, 30, 24, 0.06);
+  --shadow-inset:    inset 0 1px 3px rgba(35, 30, 24, 0.06);
+  --shadow-green:    0 4px 18px rgba(28, 59, 43, 0.22);
+  --shadow-green-lg: 0 8px 30px rgba(28, 59, 43, 0.28);
+}
+
+
+/* ---------------------------------------------------------------
+   6. Motion Tokens
+--------------------------------------------------------------- */
+:root {
+  /* Easing */
+  --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out:  cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-linear:  linear;
+
+  /* Duration */
+  --dur-instant:  80ms;
+  --dur-fast:     140ms;
+  --dur-normal:   240ms;
+  --dur-slow:     380ms;
+  --dur-reveal:   560ms;
+}
+
+
+/* ---------------------------------------------------------------
+   7. Reduced Motion Override
+   All transitions and animations collapse to instant when the
+   user has expressed a preference for reduced motion.
+--------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant:  0ms;
+    --dur-fast:     0ms;
+    --dur-normal:   0ms;
+    --dur-slow:     0ms;
+    --dur-reveal:   0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration:       0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration:      0.01ms !important;
+    scroll-behavior:          auto !important;
+  }
+}
+
+
+/* ---------------------------------------------------------------
+   8. CSS Reset & Base
+--------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin:     0;
+  padding:    0;
+}
+
+html {
+  font-size:                 100%; /* respects user browser preference */
+  -webkit-text-size-adjust:  100%;
+  scroll-behavior:           smooth;
+  text-rendering:            optimizeLegibility;
+  -webkit-font-smoothing:    antialiased;
+  -moz-osx-font-smoothing:   grayscale;
+}
+
+body {
+  font-family:   var(--font-body);
+  font-size:     var(--text-body);
+  line-height:   1.6;
+  color:         var(--clr-text-secondary);
+  background:    var(--clr-bg);
+  overflow-x:    hidden;
+}
+
+img,
+video,
+svg {
+  display:    block;
+  max-width:  100%;
+  height:     auto;
+}
+
+a {
+  color:           var(--clr-primary);
+  text-decoration: none;
+  transition:      color var(--dur-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--clr-primary-dark);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size:   inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+
+/* ---------------------------------------------------------------
+   9. Typography Utility Classes
+--------------------------------------------------------------- */
+
+/* Headings */
+.type-display {
+  font-family:    var(--font-display);
+  font-size:      var(--text-display);
+  font-weight:    400;
+  line-height:    1.1;
+  letter-spacing: -0.02em;
+  color:          var(--clr-text-primary);
+}
+
+.type-h1 {
+  font-family:    var(--font-display);
+  font-size:      var(--text-h1);
+  font-weight:    400;
+  line-height:    1.15;
+  letter-spacing: -0.02em;
+  color:          var(--clr-text-primary);
+}
+
+.type-h2 {
+  font-family:    var(--font-display);
+  font-size:      var(--text-h2);
+  font-weight:    400;
+  line-height:    1.2;
+  letter-spacing: -0.015em;
+  color:          var(--clr-text-primary);
+}
+
+.type-h3 {
+  font-family:    var(--font-body);
+  font-size:      var(--text-h3);
+  font-weight:    600;
+  line-height:    1.3;
+  color:          var(--clr-text-primary);
+}
+
+.type-h4 {
+  font-family:    var(--font-body);
+  font-size:      var(--text-h4);
+  font-weight:    600;
+  line-height:    1.35;
+  color:          var(--clr-text-primary);
+}
+
+.type-body-lg {
+  font-size:   var(--text-body-lg);
+  line-height: 1.65;
+  color:       var(--clr-text-secondary);
+}
+
+.type-body {
+  font-size:   var(--text-body);
+  line-height: 1.6;
+  color:       var(--clr-text-secondary);
+}
+
+.type-sm {
+  font-size:   var(--text-sm);
+  line-height: 1.5;
+  color:       var(--clr-text-muted);
+}
+
+.type-overline {
+  font-family:    var(--font-body);
+  font-size:      var(--text-xs);
+  font-weight:    500;
+  line-height:    1.45;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color:          var(--clr-text-muted);
+}
+
+.type-price {
+  font-family: var(--font-mono);
+  font-size:   var(--text-price);
+  font-weight: 500;
+  color:       var(--clr-accent);
+  line-height: 1.2;
+}
+
+/* Italic serif — for editorial pull quotes */
+.type-italic {
+  font-family: var(--font-display);
+  font-style:  italic;
+}
+
+/* Color utilities */
+.text-primary   { color: var(--clr-text-primary)   !important; }
+.text-secondary { color: var(--clr-text-secondary) !important; }
+.text-muted     { color: var(--clr-text-muted)     !important; }
+.text-green     { color: var(--clr-primary)        !important; }
+.text-amber     { color: var(--clr-accent)         !important; }
+.text-inverse   { color: var(--clr-text-inverse)   !important; }
+
+
+/* ---------------------------------------------------------------
+   10. Button Base Styles
+--------------------------------------------------------------- */
+
+/* Primary & Shared Button System */
+.btn-rr {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--space-2);
+  padding:         12px var(--space-6);
+  min-height:      46px;
+  border:          1.5px solid transparent;
+  border-radius:   var(--radius-pill);
+  font-size:       var(--text-body);
+  font-weight:     600;
+  letter-spacing:  0.01em;
+  line-height:     1.2;
+  white-space:     nowrap;
+  text-decoration: none;
+  cursor:          pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color     var(--dur-fast) var(--ease-out),
+    color            var(--dur-fast) var(--ease-out),
+    box-shadow       var(--dur-fast) var(--ease-out),
+    transform        var(--dur-instant) var(--ease-out);
+}
+
+.btn-rr:focus-visible {
+  outline:        2px solid var(--clr-primary);
+  outline-offset: 3px;
+}
+
+.btn-rr:disabled,
+.btn-rr[aria-disabled="true"] {
+  opacity:    0.6;
+  cursor:     not-allowed;
+  transform:  none;
+  box-shadow: none;
+}
+
+.btn-rr-primary {
+  background:   var(--clr-primary);
+  border-color: var(--clr-primary);
+  color:        var(--clr-text-inverse);
+  box-shadow:   var(--shadow-green);
+}
+
+.btn-rr-primary:hover:not(:disabled) {
+  background:   var(--clr-primary-dark);
+  border-color: var(--clr-primary-dark);
+  box-shadow:   var(--shadow-green-lg);
+  color:        var(--clr-text-inverse);
+  transform:    translateY(-2px);
+}
+
+.btn-rr-primary:active:not(:disabled) {
+  transform:  translateY(0) scale(0.985);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-rr-secondary {
+  background:   var(--clr-surface);
+  color:        var(--clr-primary);
+  border:       1.5px solid var(--clr-primary);
+  box-shadow:   var(--shadow-xs);
+}
+
+.btn-rr-secondary:hover:not(:disabled) {
+  background:   var(--clr-primary-xlight);
+  border-color: var(--clr-primary-dark);
+  box-shadow:   var(--shadow-sm);
+  color:        var(--clr-primary-dark);
+  transform:    translateY(-2px);
+}
+
+.btn-rr-secondary:active:not(:disabled) {
+  transform:  translateY(0) scale(0.985);
+  box-shadow: none;
+}
+
+.btn-rr-ghost {
+  background:    transparent;
+  border-color:  transparent;
+  color:         var(--clr-primary);
+  padding:       10px var(--space-4);
+}
+
+.btn-rr-ghost:hover:not(:disabled) {
+  background:      var(--clr-primary-xlight);
+  color:           var(--clr-primary-dark);
+  text-decoration: none;
+  transform:       translateY(-1px);
+}
+
+.btn-rr-ghost:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Size variants */
+.btn-rr-sm {
+  min-height:    42px;
+  padding:       8px var(--space-5);
+  font-size:     var(--text-sm);
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 639px) {
+  .btn-rr-sm {
+    min-height:  44px;
+    padding:     10px var(--space-5);
+  }
+}
+
+.btn-rr-lg {
+  min-height:    54px;
+  padding:       14px var(--space-8);
+  font-size:     var(--text-h4);
+  border-radius: var(--radius-pill);
+}
+
+
+/* ---------------------------------------------------------------
+   11. Card Base Styles
+--------------------------------------------------------------- */
+.card-rr {
+  background:    var(--clr-surface);
+  border-radius: var(--radius-lg);
+  border:        1px solid var(--clr-border);
+  box-shadow:    var(--shadow-sm);
+  overflow:      hidden;
+  transition:
+    transform  var(--dur-normal) var(--ease-out),
+    box-shadow var(--dur-normal) var(--ease-out);
+}
+
+.card-rr:hover {
+  transform:  translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Card image container — maintains 4:3 ratio */
+.card-rr__image {
+  position:       relative;
+  aspect-ratio:   4 / 3;
+  overflow:       hidden;
+  background:     var(--clr-border);
+}
+
+.card-rr__image img {
+  width:      100%;
+  height:     100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.card-rr:hover .card-rr__image img {
+  transform: scale(1.04);
+}
+
+/* Gradient overlay for text legibility on image */
+.card-rr__image-overlay,
+.card-rr__image::after {
+  content:    '';
+  position:   absolute;
+  inset:      0;
+  background: linear-gradient(
+    to top,
+    rgba(24, 24, 26, 0.5) 0%,
+    rgba(24, 24, 26, 0.05) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Tag overlaid bottom-left on image */
+.card-rr__image-tag {
+  position:       absolute;
+  bottom:         var(--space-3);
+  left:           var(--space-3);
+  z-index:        2;
+  font-size:      var(--text-xs);
+  font-weight:    600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color:          #FFFFFF;
+  background:     rgba(24, 24, 26, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding:        3px var(--space-2);
+  border-radius:  var(--radius-sm);
+  border:         1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* City tag overlaid top-left on image */
+.card-rr__city-tag {
+  position:       absolute;
+  top:            var(--space-3);
+  left:           var(--space-3);
+  z-index:        2;
+  font-size:      var(--text-xs);
+  font-weight:    600;
+  letter-spacing: 0.04em;
+  color:          var(--clr-primary-dark);
+  background:     rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding:        3px var(--space-3);
+  border-radius:  var(--radius-pill);
+  border:         1px solid rgba(229, 223, 213, 0.9);
+  box-shadow:     0 2px 8px rgba(35, 30, 24, 0.08);
+}
+
+/* Card body */
+.card-rr__body {
+  padding: var(--space-6);
+}
+
+.card-rr__title {
+  font-family:    var(--font-display);
+  font-size:      1.35rem;
+  font-weight:    400;
+  letter-spacing: -0.015em;
+  color:          var(--clr-text-primary);
+  line-height:    1.25;
+  margin-bottom:  var(--space-2);
+}
+
+.card-rr__meta {
+  font-size: var(--text-sm);
+  color:     var(--clr-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.card-rr__price {
+  font-family: var(--font-mono);
+  font-size:   var(--text-price);
+  font-weight: 500;
+  color:       var(--clr-accent);
+}
+
+.card-rr__price span {
+  font-family: var(--font-body);
+  font-size:   var(--text-sm);
+  font-weight: 400;
+  color:       var(--clr-text-muted);
+}
+
+
+/* ---------------------------------------------------------------
+   12. Tag / Badge Styles
+--------------------------------------------------------------- */
+.tag-rr {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            var(--space-1);
+  padding:        3px var(--space-3);
+  border-radius:  var(--radius-pill);
+  font-size:      var(--text-xs);
+  font-weight:    500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height:    1.5;
+  white-space:    nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color     var(--dur-fast) var(--ease-out);
+}
+
+/* Green variant */
+.tag-rr-green {
+  background: var(--clr-primary-xlight);
+  color:      var(--clr-primary);
+  border:     1px solid transparent;
+}
+
+.tag-rr-green.tag-rr--active,
+.tag-rr-green:hover {
+  border-color: var(--clr-primary);
+}
+
+/* Amber variant (availability / price-related) */
+.tag-rr-amber {
+  background: var(--clr-accent-light);
+  color:      var(--clr-accent);
+}
+
+/* Neutral variant */
+.tag-rr-neutral {
+  background: var(--clr-border-subtle);
+  color:      var(--clr-text-secondary);
+  border:     1px solid var(--clr-border);
+}
+
+
+/* ---------------------------------------------------------------
+   13. Form / Input Base Styles
+--------------------------------------------------------------- */
+.input-rr {
+  width:         100%;
+  height:        48px;
+  padding:       0 var(--space-4);
+  background:    var(--clr-surface);
+  border:        1.5px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-family:   var(--font-body);
+  font-size:     var(--text-body);
+  color:         var(--clr-text-primary);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow   var(--dur-fast) var(--ease-out);
+  appearance:    none;
+  -webkit-appearance: none;
+}
+
+.input-rr::placeholder {
+  color: var(--clr-text-muted);
+}
+
+.input-rr:hover {
+  border-color: var(--clr-primary-light);
+}
+
+.input-rr:focus {
+  outline:      none;
+  border-color: var(--clr-primary);
+  box-shadow:   0 0 0 3px rgba(45, 106, 79, 0.12);
+}
+
+.input-rr:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 2px;
+}
+
+/* Textarea variant */
+textarea.input-rr {
+  height:     auto;
+  min-height: 120px;
+  padding:    var(--space-3) var(--space-4);
+  resize:     vertical;
+}
+
+
+/* ---------------------------------------------------------------
+   14. Scroll Reveal Animation
+   JS will add .is-visible to trigger the reveal.
+   NOTE: reveal-group children use a separate selector so
+   dynamically injected children (listing cards) are handled
+   by JS explicitly rather than relying on the CSS parent rule.
+--------------------------------------------------------------- */
+.reveal {
+  opacity:    0;
+  transform:  translateY(20px);
+  transition:
+    opacity   var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+}
+
+.reveal.is-visible {
+  opacity:   1;
+  transform: translateY(0);
+}
+
+/* Staggered children — only when the parent has .is-visible */
+.reveal-group.is-visible > * {
+  opacity:   1;
+  transform: translateY(0);
+}
+
+/* Children of an un-triggered reveal-group stay visible by default.
+   They are individually animated by JS after injection. */
+.reveal-group > * {
+  opacity:    1;
+  transform:  translateY(0);
+  transition:
+    opacity   var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+}
+
+/* Only hide children when the group explicitly gates them */
+.reveal-group.is-gated > * {
+  opacity:    0;
+  transform:  translateY(16px);
+}
+
+.reveal-group.is-gated.is-visible > *:nth-child(1) { transition-delay: 0ms;   opacity: 1; transform: translateY(0); }
+.reveal-group.is-gated.is-visible > *:nth-child(2) { transition-delay: 80ms;  opacity: 1; transform: translateY(0); }
+.reveal-group.is-gated.is-visible > *:nth-child(3) { transition-delay: 160ms; opacity: 1; transform: translateY(0); }
+.reveal-group.is-gated.is-visible > *:nth-child(4) { transition-delay: 240ms; opacity: 1; transform: translateY(0); }
+.reveal-group.is-gated.is-visible > *:nth-child(5) { transition-delay: 320ms; opacity: 1; transform: translateY(0); }
+.reveal-group.is-gated.is-visible > *:nth-child(6) { transition-delay: 400ms; opacity: 1; transform: translateY(0); }
+
+
+/* ---------------------------------------------------------------
+   15. Image Shimmer Placeholder
+   Applied to image containers before the image loads.
+--------------------------------------------------------------- */
+.img-placeholder {
+  position:   relative;
+  overflow:   hidden;
+  background: var(--clr-border);
+}
+
+.img-placeholder::after {
+  content:    '';
+  position:   absolute;
+  inset:      0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation:       shimmer 1.6s var(--ease-in-out) infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img-placeholder::after {
+    animation: none;
+  }
+}
+
+
+/* ---------------------------------------------------------------
+   16. Focus Visible — Global Override
+   Ensure all focus indicators use the brand focus ring.
+--------------------------------------------------------------- */
+:focus-visible {
+  outline:        2px solid var(--clr-primary);
+  outline-offset: 2px;
+  border-radius:  var(--radius-sm);
+}
+
+/* Remove focus ring for mouse users */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+
+/* ---------------------------------------------------------------
+   17. Elevation Helpers
+--------------------------------------------------------------- */
+.elevation-0 { box-shadow: none;             }
+.elevation-1 { box-shadow: var(--shadow-sm); }
+.elevation-2 { box-shadow: var(--shadow-md); }
+.elevation-3 { box-shadow: var(--shadow-lg); }
+.elevation-4 { box-shadow: var(--shadow-xl); }
+
+
+/* ---------------------------------------------------------------
+   18. Layout Utilities
+--------------------------------------------------------------- */
+.container-rr {
+  width:      100%;
+  max-width:  1200px;
+  margin:     0 auto;
+  padding:    0 var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .container-rr {
+    padding: 0 var(--space-8);
+  }
+}
+
+@media (min-width: 1200px) {
+  .container-rr {
+    padding: 0 var(--space-10);
+  }
+}
+
+/* Section vertical rhythm */
+.section-rr {
+  padding-top:    var(--space-12);
+  padding-bottom: var(--space-12);
+}
+
+@media (min-width: 992px) {
+  .section-rr {
+    padding-top:    var(--space-20);
+    padding-bottom: var(--space-20);
+  }
+}
+
+
+/* ---------------------------------------------------------------
+   19. Bootstrap 5 Variable Overrides
+   Map RoomRent tokens to Bootstrap's CSS variable system so
+   Bootstrap components inherit the brand identity automatically.
+--------------------------------------------------------------- */
+:root {
+  /* Colors */
+  --bs-primary:           var(--clr-primary);
+  --bs-primary-rgb:       45, 106, 79;
+  --bs-body-color:        var(--clr-text-secondary);
+  --bs-body-bg:           var(--clr-bg);
+  --bs-border-color:      var(--clr-border);
+  --bs-border-radius:     var(--radius-md);
+  --bs-border-radius-sm:  var(--radius-sm);
+  --bs-border-radius-lg:  var(--radius-lg);
+
+  /* Typography */
+  --bs-body-font-family:  var(--font-body);
+  --bs-body-font-size:    var(--text-body);
+  --bs-body-line-height:  1.6;
+
+  /* Links */
+  --bs-link-color:        var(--clr-primary);
+  --bs-link-hover-color:  var(--clr-primary-dark);
+
+  /* Forms */
+  --bs-form-control-bg:     var(--clr-surface);
+  --bs-input-border-color:  var(--clr-border);
+  --bs-input-focus-border-color: var(--clr-primary);
+  --bs-input-focus-box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
+
+  /* Shadows */
+  --bs-box-shadow-sm: var(--shadow-sm);
+  --bs-box-shadow:    var(--shadow-md);
+  --bs-box-shadow-lg: var(--shadow-lg);
+}
+
+
+/* ---------------------------------------------------------------
+   20. Scrollbar Styling (Webkit)
+--------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width:  6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--clr-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background:    var(--clr-border);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--clr-text-muted);
+}
+
+
+/* ---------------------------------------------------------------
+   21. Selection Styling
+--------------------------------------------------------------- */
+::selection {
+  background: var(--clr-primary-xlight);
+  color:      var(--clr-primary-dark);
+}
+
+
+/* =============================================================
+   DASHBOARD & ROLE TOKENS
+   Added in Phase 1 update — three-role architecture support
+   ============================================================= */
+
+/* ---------------------------------------------------------------
+   22. Dashboard Layout Tokens
+   Shared by buyer, seller, and admin dashboards.
+--------------------------------------------------------------- */
+:root {
+  /* Sidebar */
+  --dash-sidebar-width:         260px;
+  --dash-sidebar-width-collapsed: 68px;
+  --dash-sidebar-bg:            var(--clr-primary-dark);
+  --dash-sidebar-text:          rgba(255, 255, 255, 0.75);
+  --dash-sidebar-text-active:   #FFFFFF;
+  --dash-sidebar-item-hover:    rgba(255, 255, 255, 0.08);
+  --dash-sidebar-item-active:   rgba(255, 255, 255, 0.14);
+  --dash-sidebar-border:        rgba(255, 255, 255, 0.10);
+
+  /* Top bar (inside dashboards) */
+  --dash-topbar-height:         64px;
+  --dash-topbar-bg:             var(--clr-surface);
+  --dash-topbar-border:         var(--clr-border);
+
+  /* Content area */
+  --dash-content-bg:            #F3F0EB;   /* slightly warmer than global bg */
+  --dash-content-padding:       var(--space-8);
+
+  /* Stat card */
+  --dash-stat-bg:               var(--clr-surface);
+  --dash-stat-radius:           var(--radius-lg);
+}
+
+@media (max-width: 991px) {
+  :root {
+    --dash-content-padding: var(--space-5);
+  }
+}
+
+
+/* ---------------------------------------------------------------
+   23. Role Identity Tokens
+   Each role gets a distinct chrome accent used in their
+   dashboard sidebar header and role badge.
+--------------------------------------------------------------- */
+:root {
+  /* Buyer — calm blue-teal, approachable */
+  --role-buyer-accent:        #2A7F8A;
+  --role-buyer-accent-light:  #D0EEF1;
+  --role-buyer-accent-text:   #FFFFFF;
+
+  /* Seller — warm forest green (inherits primary) */
+  --role-seller-accent:       var(--clr-primary);
+  --role-seller-accent-light: var(--clr-primary-xlight);
+  --role-seller-accent-text:  #FFFFFF;
+
+  /* Admin — deep slate, authoritative */
+  --role-admin-accent:        #3D3D5C;
+  --role-admin-accent-light:  #E0E0EE;
+  --role-admin-accent-text:   #FFFFFF;
+}
+
+/* Role badge utility classes */
+.role-badge {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            var(--space-1);
+  padding:        2px var(--space-2);
+  border-radius:  var(--radius-pill);
+  font-size:      var(--text-xs);
+  font-weight:    600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  line-height:    1.5;
+}
+
+.role-badge--buyer  { background: var(--role-buyer-accent-light);  color: var(--role-buyer-accent);  }
+.role-badge--seller { background: var(--role-seller-accent-light); color: var(--role-seller-accent); }
+.role-badge--admin  { background: var(--role-admin-accent-light);  color: var(--role-admin-accent);  }
+
+
+/* ---------------------------------------------------------------
+   24. Dashboard Shell Layout
+   Sidebar + content area two-column layout. Applied to any
+   dashboard page via a .dash-shell wrapper on <body> or <main>.
+--------------------------------------------------------------- */
+
+/* Body context class applied per dashboard */
+body.dash-buyer  { --dash-role-accent: var(--role-buyer-accent);  }
+body.dash-seller { --dash-role-accent: var(--role-seller-accent); }
+body.dash-admin  { --dash-role-accent: var(--role-admin-accent);  }
+
+.dash-shell {
+  display:   flex;
+  min-height: 100vh;
+  background: var(--dash-content-bg);
+}
+
+/* Sidebar */
+.dash-sidebar {
+  position:   fixed;
+  top:        0;
+  left:       0;
+  width:      var(--dash-sidebar-width);
+  height:     100vh;
+  background: var(--dash-sidebar-bg);
+  display:    flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index:    200;
+  transition: width var(--dur-normal) var(--ease-in-out);
+
+  /* Subtle left-edge glow matching role accent */
+  border-right: 3px solid var(--dash-role-accent, var(--clr-primary));
+}
+
+.dash-sidebar::-webkit-scrollbar { width: 0; }
+
+/* Sidebar header — logo + product name */
+.dash-sidebar__header {
+  display:         flex;
+  align-items:     center;
+  gap:             var(--space-3);
+  padding:         var(--space-5) var(--space-5);
+  min-height:      var(--dash-topbar-height);
+  border-bottom:   1px solid var(--dash-sidebar-border);
+  flex-shrink:     0;
+}
+
+.dash-sidebar__logo {
+  width:         36px;
+  height:        36px;
+  border-radius: var(--radius-md);
+  flex-shrink:   0;
+  background:    var(--dash-role-accent, var(--clr-primary));
+  display:       flex;
+  align-items:   center;
+  justify-content: center;
+  color:         #FFF;
+  font-family:   var(--font-display);
+  font-size:     1rem;
+  font-weight:   400;
+}
+
+.dash-sidebar__brand {
+  font-family:  var(--font-body);
+  font-size:    var(--text-h4);
+  font-weight:  700;
+  color:        var(--clr-text-inverse);
+  white-space:  nowrap;
+  overflow:     hidden;
+}
+
+/* Sidebar nav */
+.dash-nav {
+  flex:    1;
+  padding: var(--space-4) var(--space-3);
+}
+
+.dash-nav__group-label {
+  font-size:      var(--text-xs);
+  font-weight:    500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color:          var(--dash-sidebar-text);
+  opacity:        0.5;
+  padding:        var(--space-4) var(--space-3) var(--space-2);
+}
+
+.dash-nav__item {
+  display:       flex;
+  align-items:   center;
+  gap:           var(--space-3);
+  padding:       10px var(--space-3);
+  border-radius: var(--radius-md);
+  color:         var(--dash-sidebar-text);
+  font-size:     var(--text-body);
+  font-weight:   500;
+  cursor:        pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color       var(--dur-fast) var(--ease-out);
+  text-decoration: none;
+  white-space:  nowrap;
+  overflow:     hidden;
+}
+
+.dash-nav__item:hover {
+  background: var(--dash-sidebar-item-hover);
+  color:      var(--dash-sidebar-text-active);
+}
+
+.dash-nav__item.is-active {
+  background: var(--dash-sidebar-item-active);
+  color:      var(--dash-sidebar-text-active);
+}
+
+.dash-nav__item.is-active::before {
+  content:      '';
+  display:      block;
+  position:     absolute;
+  left:         0;
+  width:        3px;
+  height:       24px;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background:   var(--dash-role-accent, var(--clr-primary));
+}
+
+.dash-nav__item { position: relative; }
+
+.dash-nav__icon {
+  width:       20px;
+  height:      20px;
+  flex-shrink: 0;
+  opacity:     0.75;
+}
+
+.dash-nav__item:hover  .dash-nav__icon,
+.dash-nav__item.is-active .dash-nav__icon { opacity: 1; }
+
+/* Sidebar footer */
+.dash-sidebar__footer {
+  padding:     var(--space-4) var(--space-3);
+  border-top:  1px solid var(--dash-sidebar-border);
+  flex-shrink: 0;
+}
+
+/* Main content area */
+.dash-main {
+  margin-left: var(--dash-sidebar-width);
+  flex:        1;
+  display:     flex;
+  flex-direction: column;
+  min-height:  100vh;
+  transition:  margin-left var(--dur-normal) var(--ease-in-out);
+}
+
+/* Top bar */
+.dash-topbar {
+  position:      sticky;
+  top:           0;
+  z-index:       100;
+  height:        var(--dash-topbar-height);
+  background:    var(--dash-topbar-bg);
+  border-bottom: 1px solid var(--dash-topbar-border);
+  display:       flex;
+  align-items:   center;
+  padding:       0 var(--dash-content-padding);
+  gap:           var(--space-4);
+  box-shadow:    var(--shadow-xs);
+}
+
+/* Page content */
+.dash-content {
+  flex:    1;
+  padding: var(--dash-content-padding);
+}
+
+/* Mobile: sidebar becomes off-canvas drawer */
+@media (max-width: 991px) {
+  .dash-sidebar {
+    transform:  translateX(-100%);
+    box-shadow: var(--shadow-xl);
+    transition:
+      transform var(--dur-slow) var(--ease-out),
+      width     var(--dur-normal) var(--ease-in-out);
+  }
+
+  .dash-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .dash-main {
+    margin-left: 0;
+  }
+
+  /* Overlay behind open sidebar on mobile */
+  .dash-overlay {
+    display:    none;
+    position:   fixed;
+    inset:      0;
+    background: var(--clr-overlay);
+    z-index:    199;
+    opacity:    0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+
+  .dash-overlay.is-visible {
+    display: block;
+    opacity: 1;
+  }
+}
+
+
+/* ---------------------------------------------------------------
+   25. Dashboard Stat Cards
+--------------------------------------------------------------- */
+.stat-card {
+  background:    var(--dash-stat-bg);
+  border-radius: var(--dash-stat-radius);
+  border:        1px solid var(--clr-border);
+  padding:       var(--space-6);
+  box-shadow:    var(--shadow-sm);
+  transition:
+    box-shadow var(--dur-normal) var(--ease-out),
+    transform  var(--dur-normal) var(--ease-out);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform:  translateY(-2px);
+}
+
+.stat-card__label {
+  font-size:      var(--text-xs);
+  font-weight:    500;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color:          var(--clr-text-muted);
+  margin-bottom:  var(--space-2);
+}
+
+.stat-card__value {
+  font-family:  var(--font-display);
+  font-size:    var(--text-h1);
+  font-weight:  400;
+  color:        var(--clr-text-primary);
+  line-height:  1.1;
+  letter-spacing: -0.02em;
+}
+
+.stat-card__delta {
+  display:     inline-flex;
+  align-items: center;
+  gap:         var(--space-1);
+  font-size:   var(--text-sm);
+  font-weight: 500;
+  margin-top:  var(--space-2);
+}
+
+.stat-card__delta--up   { color: var(--clr-success); }
+.stat-card__delta--down { color: var(--clr-danger);  }
+.stat-card__delta--flat { color: var(--clr-text-muted); }
+
+/* Accent stripe on left edge (role-colored) */
+.stat-card--accented {
+  border-left: 3px solid var(--dash-role-accent, var(--clr-primary));
+}
+
+
+/* ---------------------------------------------------------------
+   26. Dashboard Table
+--------------------------------------------------------------- */
+.dash-table {
+  width:           100%;
+  border-collapse: separate;
+  border-spacing:  0;
+  font-size:       var(--text-body);
+}
+
+.dash-table thead th {
+  font-size:      var(--text-xs);
+  font-weight:    600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color:          var(--clr-text-muted);
+  padding:        var(--space-3) var(--space-4);
+  border-bottom:  2px solid var(--clr-border);
+  text-align:     left;
+  white-space:    nowrap;
+}
+
+.dash-table tbody tr {
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.dash-table tbody tr:hover {
+  background: var(--clr-scrim);
+}
+
+.dash-table tbody td {
+  padding:       var(--space-4);
+  border-bottom: 1px solid var(--clr-border-subtle);
+  color:         var(--clr-text-secondary);
+  vertical-align: middle;
+}
+
+.dash-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* ---------------------------------------------------------------
+   27. Status Badges (listing availability)
+--------------------------------------------------------------- */
+.status-badge {
+  display:        inline-flex;
+  align-items:    center;
+  gap:            var(--space-1);
+  padding:        2px var(--space-2);
+  border-radius:  var(--radius-pill);
+  font-size:      var(--text-xs);
+  font-weight:    600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height:    1.5;
+}
+
+.status-badge::before {
+  content:       '';
+  display:       block;
+  width:         6px;
+  height:        6px;
+  border-radius: 50%;
+  flex-shrink:   0;
+}
+
+.status-badge--available {
+  background: var(--clr-primary-xlight);
+  color:      var(--clr-primary);
+}
+.status-badge--available::before { background: var(--clr-primary); }
+
+.status-badge--occupied {
+  background: #FEE9E7;
+  color:      #C0392B;
+}
+.status-badge--occupied::before { background: #C0392B; }
+
+.status-badge--pending {
+  background: #FEF3E2;
+  color:      #B45309;
+}
+.status-badge--pending::before { background: #E67E22; }
+
+.status-badge--under-review {
+  background: var(--role-admin-accent-light);
+  color:      var(--role-admin-accent);
+}
+.status-badge--under-review::before { background: var(--role-admin-accent); }
+
+
+/* ---------------------------------------------------------------
+   28. Upload Zone (Seller — photo uploads)
+--------------------------------------------------------------- */
+.upload-zone {
+  border:          2px dashed var(--clr-border);
+  border-radius:   var(--radius-xl);
+  padding:         var(--space-12) var(--space-8);
+  text-align:      center;
+  background:      var(--clr-surface-raised);
+  cursor:          pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background   var(--dur-fast) var(--ease-out);
+}
+
+.upload-zone:hover,
+.upload-zone.is-dragover {
+  border-color: var(--clr-primary);
+  background:   var(--clr-primary-xlight);
+}
+
+.upload-zone__icon {
+  width:         48px;
+  height:        48px;
+  margin:        0 auto var(--space-4);
+  color:         var(--clr-text-muted);
+}
+
+.upload-zone.is-dragover .upload-zone__icon {
+  color: var(--clr-primary);
+}
+
+.upload-zone__label {
+  font-size:   var(--text-body);
+  color:       var(--clr-text-secondary);
+  font-weight: 500;
+}
+
+.upload-zone__hint {
+  font-size:  var(--text-sm);
+  color:      var(--clr-text-muted);
+  margin-top: var(--space-1);
+}
+
+/* Photo thumbnail grid (after upload) */
+.photo-grid {
+  display:               grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap:                   var(--space-3);
+  margin-top:            var(--space-4);
+}
+
+.photo-thumb {
+  position:      relative;
+  aspect-ratio:  1;
+  border-radius: var(--radius-md);
+  overflow:      hidden;
+  background:    var(--clr-border);
+}
+
+.photo-thumb img {
+  width:      100%;
+  height:     100%;
+  object-fit: cover;
+}
+
+/* Remove button on thumbnail */
+.photo-thumb__remove {
+  position:        absolute;
+  top:             var(--space-1);
+  right:           var(--space-1);
+  width:           24px;
+  height:          24px;
+  border-radius:   var(--radius-circle);
+  background:      rgba(28, 28, 30, 0.7);
+  color:           #FFF;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  opacity:         0;
+  transition:      opacity var(--dur-fast) var(--ease-out);
+  border:          none;
+  cursor:          pointer;
+}
+
+.photo-thumb:hover .photo-thumb__remove {
+  opacity: 1;
+}
+
+
+/* ---------------------------------------------------------------
+   29. Danger Zone (Admin moderation actions)
+--------------------------------------------------------------- */
+.danger-zone {
+  border:        1px solid #FECDCA;
+  border-radius: var(--radius-lg);
+  background:    #FEF3F2;
+  padding:       var(--space-6);
+}
+
+.danger-zone__title {
+  font-size:   var(--text-h4);
+  font-weight: 600;
+  color:       var(--clr-danger);
+  margin-bottom: var(--space-2);
+}
+
+.danger-zone__body {
+  font-size:   var(--text-body);
+  color:       var(--clr-text-secondary);
+  margin-bottom: var(--space-5);
+}
+
+/* Danger button */
+.btn-rr-danger {
+  background:   var(--clr-danger);
+  border-color: var(--clr-danger);
+  color:        var(--clr-text-inverse);
+  box-shadow:   0 4px 12px rgba(192, 57, 43, 0.22);
+}
+
+.btn-rr-danger:hover:not(:disabled) {
+  background:   #922B21;
+  border-color: #922B21;
+  box-shadow:   0 6px 18px rgba(192, 57, 43, 0.30);
+  color:        var(--clr-text-inverse);
+  transform:    translateY(-2px);
+}
+
+.btn-rr-danger:active:not(:disabled) {
+  transform:  translateY(0) scale(0.985);
+  box-shadow: none;
+}
+
+
+/* ---------------------------------------------------------------
+   30. Loading Spinner
+--------------------------------------------------------------- */
+.spinner {
+  display:       inline-block;
+  width:         20px;
+  height:        20px;
+  border:        2px solid var(--clr-border);
+  border-top-color: var(--clr-primary);
+  border-radius: 50%;
+  animation:     spin 0.7s var(--ease-linear) infinite;
+  flex-shrink:   0;
+}
+
+.spinner--sm { width: 14px; height: 14px; border-width: 2px; }
+.spinner--lg { width: 32px; height: 32px; border-width: 3px; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; opacity: 0.4; }
+}
+
+
+/* ---------------------------------------------------------------
+   31. Toast / Notification Strip
+--------------------------------------------------------------- */
+.toast-rr {
+  display:       flex;
+  align-items:   flex-start;
+  gap:           var(--space-3);
+  padding:       var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  font-size:     var(--text-body);
+  box-shadow:    var(--shadow-lg);
+  max-width:     400px;
+  pointer-events: all;
+}
+
+.toast-rr--success { background: #F0FDF4; border-left: 3px solid var(--clr-success); }
+.toast-rr--error   { background: #FEF2F2; border-left: 3px solid var(--clr-danger);  }
+.toast-rr--info    { background: var(--clr-primary-xlight); border-left: 3px solid var(--clr-primary); }
+.toast-rr--warning { background: #FFFBEB; border-left: 3px solid var(--clr-warning); }
+
+/* Toast container — fixed bottom-right */
+.toast-container {
+  position:       fixed;
+  bottom:         var(--space-6);
+  right:          var(--space-6);
+  z-index:        9999;
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-3);
+  pointer-events: none;
+}
+
+@media (max-width: 575px) {
+  .toast-container {
+    bottom:    var(--space-4);
+    right:     var(--space-4);
+    left:      var(--space-4);
+    max-width: none;
+  }
+
+  .toast-rr { max-width: 100%; }
+}
+
+
+/* ---------------------------------------------------------------
+   32. Empty State
+--------------------------------------------------------------- */
+.empty-state {
+  display:         flex;
+  flex-direction:  column;
+  align-items:     center;
+  justify-content: center;
+  text-align:      center;
+  padding:         var(--space-20) var(--space-8);
+  gap:             var(--space-4);
+}
+
+.empty-state__icon {
+  width:  64px;
+  height: 64px;
+  color:  var(--clr-border);
+}
+
+.empty-state__title {
+  font-family: var(--font-display);
+  font-size:   var(--text-h2);
+  color:       var(--clr-text-primary);
+}
+
+.empty-state__body {
+  font-size:  var(--text-body-lg);
+  color:      var(--clr-text-muted);
+  max-width:  380px;
+}
+
+
+/* =============================================================
+   PKR CURRENCY & MODE SWITCHER STYLES
+   Added in Phase 1 update — currency and dual-role account
+   ============================================================= */
+
+/* ---------------------------------------------------------------
+   33. PKR Price Display
+   Consistent treatment of Pakistani Rupee amounts across
+   listing cards, detail pages, dashboards and filter labels.
+--------------------------------------------------------------- */
+
+/*
+  Price anatomy:
+    <span class="price-rr">
+      <span class="price-rr__prefix">Rs.</span>
+      <span class="price-rr__amount">15,000</span>
+      <span class="price-rr__period">/month</span>
+    </span>
+*/
+
+.price-rr {
+  display:     inline-flex;
+  align-items: baseline;
+  gap:         2px;
+  line-height: 1.2;
+}
+
+.price-rr__prefix {
+  font-family:  var(--font-body);
+  font-size:    var(--text-sm);
+  font-weight:  500;
+  color:        var(--clr-accent);
+  margin-right: 1px;
+}
+
+.price-rr__amount {
+  font-family:    var(--font-mono);
+  font-size:      var(--text-price);
+  font-weight:    500;
+  color:          var(--clr-accent);
+  letter-spacing: -0.01em;
+}
+
+.price-rr__period {
+  font-family: var(--font-body);
+  font-size:   var(--text-sm);
+  font-weight: 400;
+  color:       var(--clr-text-muted);
+  margin-left: 1px;
+}
+
+/* Compact variant — for filter range labels, table cells */
+.price-rr--sm .price-rr__amount {
+  font-size: var(--text-body);
+}
+
+.price-rr--sm .price-rr__prefix,
+.price-rr--sm .price-rr__period {
+  font-size: var(--text-xs);
+}
+
+/* Large variant — listing detail page hero */
+.price-rr--lg .price-rr__amount {
+  font-size: 1.75rem;
+}
+
+.price-rr--lg .price-rr__prefix {
+  font-size: var(--text-body);
+}
+
+.price-rr--lg .price-rr__period {
+  font-size: var(--text-body);
+}
+
+/* Rent input wrapper (seller listing form)
+   Shows prefix and suffix around the <input> */
+.rent-input-wrap {
+  position:    relative;
+  display:     flex;
+  align-items: center;
+}
+
+.rent-input-wrap__prefix,
+.rent-input-wrap__suffix {
+  position:       absolute;
+  top:            50%;
+  transform:      translateY(-50%);
+  font-family:    var(--font-body);
+  font-size:      var(--text-body);
+  font-weight:    500;
+  color:          var(--clr-text-muted);
+  pointer-events: none;
+  user-select:    none;
+}
+
+.rent-input-wrap__prefix {
+  left:        var(--space-4);
+}
+
+.rent-input-wrap__suffix {
+  right:       var(--space-4);
+}
+
+.rent-input-wrap .input-rr {
+  padding-left:  52px;   /* room for "Rs." prefix */
+  padding-right: 76px;   /* room for "/month" suffix */
+}
+
+
+/* ---------------------------------------------------------------
+   34. Mode Switcher — Buyer / Seller
+   Appears in the authenticated top navigation and dashboard
+   header. Toggles the active UI mode without a page reload.
+--------------------------------------------------------------- */
+
+.mode-switcher {
+  display:       inline-flex;
+  align-items:   center;
+  background:    var(--clr-border-subtle);
+  border:        1.5px solid var(--clr-border);
+  border-radius: var(--radius-pill);
+  padding:       3px;
+  gap:           2px;
+}
+
+.mode-switcher__btn {
+  display:         inline-flex;
+  align-items:     center;
+  gap:             var(--space-2);
+  padding:         6px var(--space-4);
+  border-radius:   var(--radius-pill);
+  font-family:     var(--font-body);
+  font-size:       var(--text-sm);
+  font-weight:     600;
+  color:           var(--clr-text-muted);
+  background:      transparent;
+  border:          none;
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color      var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.mode-switcher__btn:hover {
+  color: var(--clr-text-secondary);
+}
+
+.mode-switcher__btn.is-active {
+  background: var(--clr-primary);
+  color:      var(--clr-text-inverse);
+  box-shadow: var(--shadow-green);
+}
+
+/* Mode-specific active colour override:
+   Buyer mode uses the teal accent, Seller uses primary green.
+   The body class controls which is applied. */
+body.mode-buyer  .mode-switcher__btn[data-mode="buyer"].is-active  {
+  background: var(--role-buyer-accent);
+  box-shadow: 0 4px 14px rgba(42, 127, 138, 0.28);
+}
+
+body.mode-seller .mode-switcher__btn[data-mode="seller"].is-active {
+  background: var(--clr-primary);
+  box-shadow: var(--shadow-green);
+}
+
+/* Icon within the mode button */
+.mode-switcher__btn svg {
+  width:      15px;
+  height:     15px;
+  flex-shrink: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.mode-switcher__btn:not(.is-active) svg {
+  opacity: 0.55;
+}
+
+/* Compact variant for mobile nav */
+.mode-switcher--compact .mode-switcher__btn {
+  padding: 5px var(--space-3);
+  font-size: var(--text-xs);
+}
+
+
+/* ---------------------------------------------------------------
+   35. Mode Context Indicator
+   A subtle banner / chip shown at the top of dashboard pages
+   to confirm which mode is active.
+--------------------------------------------------------------- */
+.mode-indicator {
+  display:       inline-flex;
+  align-items:   center;
+  gap:           var(--space-2);
+  padding:       4px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size:     var(--text-xs);
+  font-weight:   600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mode-indicator--buyer {
+  background: var(--role-buyer-accent-light);
+  color:      var(--role-buyer-accent);
+}
+
+.mode-indicator--seller {
+  background: var(--clr-primary-xlight);
+  color:      var(--clr-primary);
+}
+
+.mode-indicator--admin {
+  background: var(--role-admin-accent-light);
+  color:      var(--role-admin-accent);
+}
+
+.mode-indicator::before {
+  content:       '';
+  display:       inline-block;
+  width:         6px;
+  height:        6px;
+  border-radius: 50%;
+  background:    currentColor;
+  opacity:       0.7;
+}

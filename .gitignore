@@ -1,0 +1,12 @@
+# Local environment files (never commit keys or secrets)
+.env
+.env.local
+.env.*.local
+
+# Generated runtime public Supabase config from .env
+js/supabase-env.js
+
+# OS / Editor / Dependencies
+node_modules/
+.DS_Store
+Thumbs.db

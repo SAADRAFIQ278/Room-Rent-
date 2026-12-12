@@ -1,0 +1,7 @@
+{
+    "kiroAgent.notifications.agent.actionRequired": false,
+    "kiroAgent.enableTabAutocomplete": true,
+    "kiroAgent.enableDebugLogs": true,
+    "kiroAgent.enableCodebaseIndexing": true,
+    "kiroAgent.notifications.agent.success": true
+}
