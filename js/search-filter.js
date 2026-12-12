@@ -116,7 +116,10 @@ function runAndRender({ immediate = false, skipScrollRefresh = false } = {}) {
   const gridEl = qs('#listingGrid');
   if (!gridEl) return;
 
-  currentResults = applySort(applyFilters(DEMO_LISTINGS));
+  const sourceListings = (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__) && window.__RR_LIVE_LISTINGS__.length)
+    ? window.__RR_LIVE_LISTINGS__
+    : DEMO_LISTINGS;
+  currentResults = applySort(applyFilters(sourceListings));
 
   renderListings(currentResults, gridEl, { immediate });
   updateResultsBar(currentResults.length);

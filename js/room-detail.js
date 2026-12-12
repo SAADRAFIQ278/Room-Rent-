@@ -12,6 +12,7 @@ import { DEMO_LISTINGS, formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } fro
 import { isSaved, toggleSaved } from './saved-rooms.js';
 import { getUser } from './auth.js';
 import { animateModalOpen, animateModalClose } from './animations.js';
+import { submitInquiryToSupabase } from './supabase-data.js';
 
 const INQUIRIES_LS_KEY = 'rr_inquiries_v1';
 
@@ -296,7 +297,10 @@ let lastFocusedEl = null;
    Open modal
 ---------------------------------------------------------------- */
 export function openDetail(id) {
-  const listing = DEMO_LISTINGS.find(l => l.id === id);
+  const source = (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__) && window.__RR_LIVE_LISTINGS__.length)
+    ? window.__RR_LIVE_LISTINGS__
+    : DEMO_LISTINGS;
+  const listing = source.find(l => l.id === id);
   if (!listing) {
     console.warn('RoomRent: listing not found:', id);
     return;
@@ -436,6 +440,16 @@ export function openDetail(id) {
       showInquiryStatus('error', result.error);
       return;
     }
+
+    // Also persist to Supabase inquiries table when authenticated & listing is live in Supabase
+    submitInquiryToSupabase({
+      listingId:     listing.id,
+      hostId:        listing.hostId,
+      senderName:    nameVal,
+      senderContact: contactVal,
+      moveInDate:    moveInVal,
+      message:       msgVal
+    }).catch(() => {});
 
     showInquiryStatus('success', `Inquiry sent for "${listing.title}"! Your message has been saved for the host.`);
     inqMsg.value = '';

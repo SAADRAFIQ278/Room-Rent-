@@ -9,6 +9,15 @@
   var THEME_KEY = 'rr_theme_v1';
   var DASH_THEME_KEY = 'rr_dash_theme_v1';
 
+  var sbState = {
+    configured: false,
+    liveMode: false,
+    url: '',
+    anonKey: '',
+    accessToken: '',
+    adminProfile: null
+  };
+
   var SECTION_TITLES = {
     overview: 'Overview',
     users: 'User Management',
@@ -860,6 +869,17 @@
       return;
     }
     item.status = action === 'approve' ? 'approved' : 'rejected';
+    if (sbState.liveMode) {
+      sbRest('room_listings?id=eq.' + encodeURIComponent(id), 'PATCH', { status: item.status })
+        .then(function () {
+          renderAll();
+          showToast(action === 'approve' ? 'Listing approved in Supabase.' : 'Listing rejected in Supabase.', action === 'approve' ? 'success' : 'info');
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Failed to update listing in Supabase.', 'error');
+        });
+      return;
+    }
     saveState();
     renderAll();
     showToast(
@@ -878,19 +898,38 @@
       showToast('Unable to update user — record not found.', 'error');
       return;
     }
+    var patchBody = {};
+    var toastMsg = '';
+    var toastType = 'success';
     if (action === 'verify') {
       user.verified = 'verified';
       if (user.status === 'pending') user.status = 'active';
-      showToast(user.name + ' marked verified (demo).', 'success');
+      patchBody = { verification_status: 'verified', account_status: user.status };
+      toastMsg = user.name + ' marked verified';
     } else if (action === 'suspend') {
       user.status = 'suspended';
-      showToast(user.name + ' account suspended (demo).', 'info');
+      patchBody = { account_status: 'suspended' };
+      toastMsg = user.name + ' account suspended';
+      toastType = 'info';
     } else if (action === 'activate') {
       user.status = 'active';
-      showToast(user.name + ' account activated (demo).', 'success');
+      patchBody = { account_status: 'active' };
+      toastMsg = user.name + ' account activated';
+    }
+    if (sbState.liveMode) {
+      sbRest('profiles?id=eq.' + encodeURIComponent(uid), 'PATCH', patchBody)
+        .then(function () {
+          renderAll();
+          showToast(toastMsg + ' in Supabase.', toastType);
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Failed to update user in Supabase.', 'error');
+        });
+      return;
     }
     saveState();
     renderAll();
+    showToast(toastMsg + ' (demo).', toastType);
   }
 
   function handleReportAction(action, rid) {
@@ -904,6 +943,19 @@
       return;
     }
     rep.status = action;
+    if (sbState.liveMode) {
+      sbRest('reports?id=eq.' + encodeURIComponent(rid), 'PATCH', {
+        status: action,
+        reviewed_by: sbState.adminProfile?.id || null,
+        reviewed_at: new Date().toISOString()
+      }).then(function () {
+        renderAll();
+        showToast('Report #' + rep.id + ' marked as ' + action + ' in Supabase.', action === 'resolved' ? 'success' : 'info');
+      }).catch(function (err) {
+        showToast(err.message || 'Failed to update report in Supabase.', 'error');
+      });
+      return;
+    }
     saveState();
     renderAll();
     showToast(
@@ -979,6 +1031,25 @@
         if (linkedUser) {
           linkedUser.verified = vAct === 'approved' ? 'verified' : 'unverified';
           if (vAct === 'approved' && linkedUser.status === 'pending') linkedUser.status = 'active';
+        }
+        if (sbState.liveMode) {
+          Promise.all([
+            sbRest('verification_requests?id=eq.' + encodeURIComponent(vid), 'PATCH', {
+              status: vAct,
+              reviewed_by: sbState.adminProfile?.id || null,
+              reviewed_at: new Date().toISOString()
+            }),
+            linkedUser ? sbRest('profiles?id=eq.' + encodeURIComponent(linkedUser.id), 'PATCH', {
+              verification_status: vAct === 'approved' ? 'verified' : 'rejected',
+              account_status: linkedUser.status
+            }) : Promise.resolve()
+          ]).then(function () {
+            renderAll();
+            showToast(vAct === 'approved' ? 'Verification approved in Supabase.' : 'Verification rejected in Supabase.', vAct === 'approved' ? 'success' : 'info');
+          }).catch(function (err) {
+            showToast(err.message || 'Failed to update verification.', 'error');
+          });
+          return;
         }
         saveState();
         renderAll();
@@ -1067,11 +1138,292 @@
     qs('#settingsResetBtn')?.addEventListener('click', resetAllDemo);
   }
 
+  /* ----------------------------------------------------------------
+     Supabase Auth Gate & Live Database Hydration (Phase 2)
+  ---------------------------------------------------------------- */
+  function getSbStorageKey() {
+    if (!sbState.url) return '';
+    try {
+      var ref = new URL(sbState.url).hostname.split('.')[0];
+      return 'sb-' + ref + '-auth-token';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function readSbAccessToken() {
+    var key = getSbStorageKey();
+    if (!key) return '';
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return '';
+      var parsed = JSON.parse(raw);
+      return parsed?.access_token || parsed?.currentSession?.access_token || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function clearSbSession() {
+    var key = getSbStorageKey();
+    try {
+      if (key) localStorage.removeItem(key);
+      var demoSess = JSON.parse(localStorage.getItem('rr_demo_session_v1') || 'null');
+      if (demoSess && demoSess.provider === 'supabase') {
+        localStorage.removeItem('rr_demo_session_v1');
+      }
+    } catch (e) {}
+    sbState.accessToken = '';
+    sbState.adminProfile = null;
+    sbState.liveMode = false;
+  }
+
+  function sbRest(pathAndQuery, method, body) {
+    var headers = {
+      apikey: sbState.anonKey,
+      Authorization: 'Bearer ' + (sbState.accessToken || sbState.anonKey)
+    };
+    if (body) {
+      headers['Content-Type'] = 'application/json';
+      headers.Prefer = 'return=representation';
+    }
+    return fetch(sbState.url + '/rest/v1/' + pathAndQuery, {
+      method: method || 'GET',
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(async function (res) {
+      var data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        throw new Error((data && data.message) || ('Supabase error ' + res.status));
+      }
+      return data;
+    });
+  }
+
+  async function verifyAdminSessionWithToken(token) {
+    if (!token) return { status: 'logged_out' };
+    var userRes = await fetch(sbState.url + '/auth/v1/user', {
+      headers: { apikey: sbState.anonKey, Authorization: 'Bearer ' + token }
+    });
+    if (!userRes.ok) return { status: 'logged_out' };
+    var authUser = await userRes.json();
+    if (!authUser || !authUser.id) return { status: 'logged_out' };
+
+    sbState.accessToken = token;
+    var profRows = await sbRest('profiles?id=eq.' + encodeURIComponent(authUser.id) + '&select=*');
+    var profile = Array.isArray(profRows) ? profRows[0] : null;
+    if (!profile || profile.role !== 'admin' || profile.account_status !== 'active') {
+      return { status: 'denied', email: authUser.email, role: profile ? profile.role : 'student' };
+    }
+    return { status: 'admin', profile: profile };
+  }
+
+  async function hydrateLiveAdminData() {
+    var results = await Promise.all([
+      sbRest('profiles?select=*&order=created_at.desc'),
+      sbRest('room_listings?select=*,profiles:host_id(full_name)&order=created_at.desc'),
+      sbRest('reports?select=*,room_listings(title),reporter:reporter_id(full_name)&order=created_at.desc'),
+      sbRest('verification_requests?select=*,applicant:user_id(full_name)&order=created_at.desc')
+    ]);
+
+    state.users = (results[0] || []).map(function (u) {
+      return {
+        id: u.id,
+        name: u.full_name,
+        email: u.email,
+        role: u.role,
+        city: u.city || 'Not specified',
+        hub: u.university || 'Campus User',
+        verified: u.verification_status || 'unverified',
+        status: u.account_status || 'active',
+        joined: (u.created_at || '').slice(0, 10)
+      };
+    });
+
+    state.listings = (results[1] || []).map(function (l) {
+      var img = Array.isArray(l.images) && l.images[0] ? (l.images[0].url || l.images[0]) : 'images/listings/room-1.jpg';
+      return {
+        id: l.id,
+        title: l.title,
+        city: l.city,
+        area: l.neighbourhood,
+        distance: l.campus_distance || 'Near Campus',
+        host: (l.profiles && l.profiles.full_name) || 'Registered Host',
+        rent: Number(l.rent_pkr || 10000),
+        type: l.property_type,
+        image: img,
+        status: l.status,
+        submitted: (l.created_at || '').slice(0, 10),
+        description: l.description || ''
+      };
+    });
+
+    state.reports = (results[2] || []).map(function (r) {
+      return {
+        id: r.id,
+        listingId: r.listing_id,
+        listingTitle: (r.room_listings && r.room_listings.title) || 'Listing',
+        category: r.category,
+        reporter: (r.reporter && r.reporter.full_name) || 'User',
+        reportedAt: (r.created_at || '').slice(0, 10),
+        details: r.details,
+        status: r.status
+      };
+    });
+
+    state.verifications = (results[3] || []).map(function (v) {
+      return {
+        id: v.id,
+        userId: v.user_id,
+        applicant: (v.applicant && v.applicant.full_name) || 'Applicant',
+        type: v.applicant_type,
+        institution: v.institution_or_city,
+        docRef: v.document_ref,
+        submitted: (v.created_at || '').slice(0, 10),
+        notes: v.notes || '',
+        status: v.status
+      };
+    });
+  }
+
+  function unlockAdminShell(isLive, profile) {
+    var gate = qs('#adminAuthGate');
+    var shell = qs('#adminShell');
+    if (gate) gate.hidden = true;
+    if (shell) shell.hidden = false;
+
+    sbState.liveMode = Boolean(isLive);
+    sbState.adminProfile = profile || null;
+
+    if (isLive && profile) {
+      if (qs('#adminProfileAvatar')) qs('#adminProfileAvatar').textContent = initials(profile.full_name);
+      if (qs('#adminProfileName')) qs('#adminProfileName').textContent = profile.full_name;
+      if (qs('#adminProfileRole')) qs('#adminProfileRole').textContent = 'Verified Supabase Admin';
+      if (qs('#adminBannerText')) {
+        qs('#adminBannerText').innerHTML = '<strong>Connected to Supabase Admin Mode</strong> — Moderation actions save directly to PostgreSQL via Row Level Security.';
+      }
+      if (qs('#adminResetDemoBtn')) qs('#adminResetDemoBtn').hidden = true;
+      if (qs('#adminSignOutBtn')) qs('#adminSignOutBtn').hidden = false;
+    }
+
+    switchSection(state.activeSection || 'overview');
+  }
+
+  function showGateScreen(mode, info) {
+    var gate = qs('#adminAuthGate');
+    var shell = qs('#adminShell');
+    var loginBox = qs('#adminGateLoginBox');
+    var deniedBox = qs('#adminGateDeniedBox');
+    if (shell) shell.hidden = true;
+    if (gate) gate.hidden = false;
+
+    if (mode === 'denied') {
+      if (loginBox) loginBox.hidden = true;
+      if (deniedBox) deniedBox.hidden = false;
+      if (qs('#adminGateUserEmail')) qs('#adminGateUserEmail').textContent = (info?.email || '') + ' (' + (info?.role || 'user') + ')';
+    } else {
+      if (deniedBox) deniedBox.hidden = true;
+      if (loginBox) loginBox.hidden = false;
+    }
+  }
+
+  async function initAdminGate() {
+    var env = (typeof window !== 'undefined' && window.__RR_SUPABASE_ENV__) || {};
+    sbState.url = String(env.url || '').replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    sbState.anonKey = String(env.anonKey || '').trim();
+    sbState.configured = Boolean(env.configured && sbState.url && sbState.anonKey);
+
+    if (!sbState.configured) {
+      unlockAdminShell(false, null);
+      return;
+    }
+
+    showGateScreen('login');
+    var token = readSbAccessToken();
+    try {
+      var check = await verifyAdminSessionWithToken(token);
+      if (check.status === 'admin') {
+        await hydrateLiveAdminData();
+        unlockAdminShell(true, check.profile);
+      } else if (check.status === 'denied') {
+        showGateScreen('denied', check);
+      } else {
+        showGateScreen('login');
+      }
+    } catch (e) {
+      showGateScreen('login');
+    }
+
+    qs('#adminGateForm')?.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var errEl = qs('#adminGateError');
+      var email = qs('#adminGateEmail')?.value.trim();
+      var password = qs('#adminGatePassword')?.value || '';
+      if (errEl) errEl.hidden = true;
+      if (!email || !password) return;
+
+      var submitBtn = qs('#adminGateSubmit');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        var authRes = await fetch(sbState.url + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { apikey: sbState.anonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        var authData = await authRes.json();
+        if (!authRes.ok || !authData.access_token) {
+          throw new Error(authData.error_description || authData.msg || 'Invalid admin credentials.');
+        }
+
+        var key = getSbStorageKey();
+        if (key) {
+          try { localStorage.setItem(key, JSON.stringify(authData)); } catch (err) {}
+        }
+
+        var check = await verifyAdminSessionWithToken(authData.access_token);
+        if (check.status !== 'admin') {
+          showGateScreen('denied', check);
+          return;
+        }
+        await hydrateLiveAdminData();
+        unlockAdminShell(true, check.profile);
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Admin sign-in failed.';
+          errEl.hidden = false;
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    qs('#adminGateDemoBtn')?.addEventListener('click', function () {
+      unlockAdminShell(false, null);
+      showToast('Opened offline frontend demo preview.', 'info');
+    });
+
+    function signOutAdmin() {
+      var tok = sbState.accessToken || readSbAccessToken();
+      if (tok && sbState.url) {
+        fetch(sbState.url + '/auth/v1/logout', {
+          method: 'POST',
+          headers: { apikey: sbState.anonKey, Authorization: 'Bearer ' + tok }
+        }).catch(function () {});
+      }
+      clearSbSession();
+      window.location.reload();
+    }
+
+    qs('#adminGateSignOutBtn')?.addEventListener('click', signOutAdmin);
+    qs('#adminSignOutBtn')?.addEventListener('click', signOutAdmin);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var fy = qs('#adminFooterYear');
     if (fy) fy.textContent = String(new Date().getFullYear());
     applyTheme(getStoredTheme());
     bindEvents();
-    switchSection(state.activeSection || 'overview');
+    initAdminGate();
   });
 })();

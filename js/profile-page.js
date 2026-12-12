@@ -5,6 +5,7 @@
 
 import { initDashboard } from './dashboard.js';
 import { getProfile, saveProfile, getMode, setMode } from './profile-store.js';
+import { updateMyProfileInSupabase } from './supabase-data.js';
 
 'use strict';
 
@@ -51,6 +52,13 @@ function populateProfileForm() {
       city: updatedCity,
       phone: updatedPhone,
     });
+
+    updateMyProfileInSupabase({
+      name: updatedName,
+      university: updatedUni,
+      city: updatedCity,
+      phone: updatedPhone,
+    }).catch(() => {});
 
     if (updatedRole) {
       setMode(updatedRole);

@@ -14,6 +14,7 @@ import { getProfile } from './profile-store.js';
 import { getSavedIds } from './saved-rooms.js';
 import { getRecentlyViewed } from './profile-store.js';
 import { DEMO_LISTINGS, formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } from './listings-data.js';
+import { fetchStudentInquiriesFromSupabase } from './supabase-data.js';
 
 'use strict';
 
@@ -193,6 +194,35 @@ function initBuyerContent() {
       { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power3.out', delay: 0.15 }
     );
   }
+
+  // Sync inquiries from Supabase when signed in via Supabase Auth
+  fetchStudentInquiriesFromSupabase().then((remoteInqs) => {
+    if (!Array.isArray(remoteInqs) || remoteInqs.length === 0) return;
+    if (statInquiries) statInquiries.textContent = String(remoteInqs.length);
+    if (!inquiriesList) return;
+    inquiriesList.innerHTML = remoteInqs.map(inq => {
+      const title = inq.room_listings?.title || 'Room Inquiry';
+      const city = inq.room_listings?.city || '';
+      const rent = formatPKR(inq.room_listings?.rent_pkr || 15000);
+      return `
+        <div class="saved-mini-item">
+          <img src="${FALLBACK_IMAGE_DATA_URI}" alt="${title}" class="saved-mini-item__img" loading="lazy" />
+          <div class="saved-mini-item__body">
+            <h4 class="saved-mini-item__title">${title}</h4>
+            <p class="saved-mini-item__meta"><span class="badge bg-success-subtle text-success">${inq.status || 'sent'}</span> · ${city}</p>
+            <p class="saved-mini-item__quote">"${inq.message || ''}"</p>
+          </div>
+          <div class="saved-mini-item__price">
+            <span class="price-rr price-rr--sm">
+              <span class="price-rr__prefix">Rs.</span>
+              <span class="price-rr__amount">${rent}</span>
+              <span class="price-rr__period">/mo</span>
+            </span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }).catch(() => {});
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -13,7 +13,8 @@
  *   - Redirect already-logged-in users
  */
 
-import { getUser, demoLogin, demoSignup, demoResetPassword } from './auth.js';
+import { getUser, demoLogin, demoSignup, demoResetPassword, refreshSupabaseAuthUser } from './auth.js';
+import { isSupabaseConfigured, loadSupabaseEnv } from './supabase-client.js';
 import { initPublicTheme } from './theme.js';
 
 'use strict';
@@ -23,7 +24,9 @@ window.__RR_AUTH_READY = true;
 const qs  = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-function getDashboardUrl() {
+function getDashboardUrl(role) {
+  if (role === 'admin') return 'admin.html';
+  if (role === 'host') return 'seller.html';
   try {
     const mode = JSON.parse(localStorage.getItem('rr_mode_v1') || '"buyer"');
     return mode === 'seller' ? 'seller.html' : 'dashboard.html';
@@ -33,11 +36,26 @@ function getDashboardUrl() {
 }
 
 /* ----------------------------------------------------------------
-   Redirect if already logged in
+   Redirect if already logged in (also validate Supabase session)
 ---------------------------------------------------------------- */
-if (getUser()) {
-  window.location.replace(getDashboardUrl());
-}
+(async () => {
+  await loadSupabaseEnv();
+  const noticeEl = qs('#authModeNotice');
+  if (noticeEl && isSupabaseConfigured()) {
+    noticeEl.innerHTML = `
+      <i class="bi bi-shield-check" aria-hidden="true"></i>
+      <div>
+        <strong>Connected to Supabase Auth.</strong>
+        Sign in or create a Student / Property Owner account backed by Supabase, or test local demo login with <strong>demo@roomrent.pk</strong>.
+      </div>
+    `;
+  }
+
+  const synced = await refreshSupabaseAuthUser().catch(() => getUser());
+  if (synced) {
+    window.location.replace(getDashboardUrl(synced.role));
+  }
+})();
 
 // GSAP Card entrance + Public Theme Toggle
 document.addEventListener('DOMContentLoaded', () => {
@@ -197,8 +215,8 @@ function hideFormError(errorEl) {
 /* ----------------------------------------------------------------
    Success screen
 ---------------------------------------------------------------- */
-function showSuccess(name) {
-  const targetUrl = getDashboardUrl();
+function showSuccess(name, role) {
+  const targetUrl = getDashboardUrl(role);
 
   PANEL_LOGIN.hidden   = true;
   PANEL_SIGNUP.hidden  = true;
@@ -278,7 +296,7 @@ if (loginForm) {
 
     try {
       const { user } = await demoLogin(email, password, remember);
-      showSuccess(user.name);
+      showSuccess(user.name, user.role);
     } catch (err) {
       showFormError(errorEl, err.error || 'Something went wrong. Please try again.');
       setFormBusy(submitBtn, false);
@@ -349,10 +367,13 @@ if (signupForm) {
     const email    = emailInput.value.trim();
     const password = pwInput.value;
     const confirm  = confirmInput.value;
+    const role     = qs('#signupRole')?.value || 'student';
     const errorEl  = qs('#signupError');
+    const successEl = qs('#signupSuccess');
     const submitBtn = qs('#signupSubmit');
 
     hideFormError(errorEl);
+    if (successEl) successEl.hidden = true;
 
     let valid = true;
     let firstInvalid = null;
@@ -372,8 +393,16 @@ if (signupForm) {
     setFormBusy(submitBtn, true);
 
     try {
-      const { user } = await demoSignup(name, email, password);
-      showSuccess(user.name);
+      const res = await demoSignup(name, email, password, role);
+      if (res.requiresEmailConfirmation) {
+        if (successEl) {
+          successEl.textContent = `Account created for ${res.user.email}! Please check your email inbox to confirm your address before signing in.`;
+          successEl.hidden = false;
+        }
+        setFormBusy(submitBtn, false);
+        return;
+      }
+      showSuccess(res.user.name, res.user.role);
     } catch (err) {
       showFormError(errorEl, err.error || 'Something went wrong. Please try again.');
       setFormBusy(submitBtn, false);
@@ -470,7 +499,9 @@ forgotForm?.addEventListener('submit', async (e) => {
   try {
     const res = await demoResetPassword(email, newPw);
     if (forgotSuccessEl) {
-      forgotSuccessEl.textContent = `Demo password updated for ${res.email}! You can now sign in with your new password.`;
+      forgotSuccessEl.textContent = res.viaSupabaseEmail
+        ? `Password reset email requested for ${res.email} via Supabase Auth! Check your inbox for the reset link.`
+        : `Demo password updated for ${res.email}! You can now sign in with your new password.`;
       forgotSuccessEl.hidden = false;
     }
     const loginEmailInput = qs('#loginEmail');

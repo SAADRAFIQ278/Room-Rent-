@@ -9,6 +9,7 @@
 import { DEMO_LISTINGS, formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } from './listings-data.js';
 import { openDetail }     from './room-detail.js';
 import { refreshScrollTrigger } from './animations.js';
+import { fetchSavedRoomIdsFromSupabase, syncSavedRoomToSupabase, isUuid } from './supabase-data.js';
 
 const qs  = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -32,8 +33,14 @@ function lsWrite(ids) {
   }
 }
 
+function getKnownListings() {
+  return (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__) && window.__RR_LIVE_LISTINGS__.length)
+    ? window.__RR_LIVE_LISTINGS__
+    : DEMO_LISTINGS;
+}
+
 let savedIds = new Set(lsRead().filter(id =>
-  DEMO_LISTINGS.some(l => l.id === id)
+  DEMO_LISTINGS.some(l => l.id === id) || isUuid(id)
 ));
 
 export function getSavedIds() { return new Set(savedIds); }
@@ -41,16 +48,20 @@ export function getSavedIds() { return new Set(savedIds); }
 export function isSaved(id) { return savedIds.has(id); }
 
 export function toggleSaved(id) {
+  let nowSaved;
   if (savedIds.has(id)) {
     savedIds.delete(id);
+    nowSaved = false;
   } else {
     savedIds.add(id);
+    nowSaved = true;
   }
   lsWrite(savedIds);
   syncAllSaveButtons();
   updateCountBadge();
   renderSavedPanel();
-  return savedIds.has(id);
+  syncSavedRoomToSupabase(id, nowSaved).catch(() => {});
+  return nowSaved;
 }
 
 export function syncAllSaveButtons() {
@@ -197,7 +208,7 @@ export function renderSavedPanel() {
   const emptyEl = qs('#savedRoomsEmpty', panel);
   if (!grid || !emptyEl) return;
 
-  const saved = DEMO_LISTINGS.filter(l => savedIds.has(l.id));
+  const saved = getKnownListings().filter(l => savedIds.has(l.id));
 
   if (saved.length === 0) {
     grid.innerHTML    = '';
@@ -244,6 +255,15 @@ export function hideSavedPanel() {
 export function initSavedRooms() {
   updateCountBadge();
   renderSavedPanel();
+
+  fetchSavedRoomIdsFromSupabase().then((remoteIds) => {
+    if (!Array.isArray(remoteIds)) return;
+    remoteIds.forEach((id) => savedIds.add(id));
+    lsWrite(savedIds);
+    syncAllSaveButtons();
+    updateCountBadge();
+    renderSavedPanel();
+  }).catch(() => {});
 
   // Wire show saved triggers (nav link, drawer link, user menu)
   qsa('[data-action="show-saved"]').forEach(trigger => {

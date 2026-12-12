@@ -6,6 +6,7 @@
 import { initDashboard } from './dashboard.js';
 import { getProfile } from './profile-store.js';
 import { formatPKR, FALLBACK_IMAGE_DATA_URI } from './listings-data.js';
+import { fetchHostDashboardDataFromSupabase, submitListingToSupabase } from './supabase-data.js';
 
 'use strict';
 
@@ -178,28 +179,47 @@ function initNewListingModal() {
   closeBtn?.addEventListener('click', close);
   cancelBtn?.addEventListener('click', close);
 
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = qs('#listingTitle')?.value.trim();
-    const city = qs('#listingCity')?.value;
-    const type = qs('#listingType')?.value;
+    const city = qs('#listingCity')?.value || 'peshawar';
+    const type = qs('#listingType')?.value || 'room';
     const rent = parseInt(qs('#listingRent')?.value, 10);
     const neighbourhood = qs('#listingNeighbourhood')?.value.trim();
 
     if (!title || isNaN(rent)) return;
 
-    sellerListings.unshift({
-      id: `seller-${Date.now()}`,
+    const cityLabel = city.charAt(0).toUpperCase() + city.slice(1);
+    const remoteRes = await submitListingToSupabase({
       title,
-      cityLabel: city.charAt(0).toUpperCase() + city.slice(1),
+      cityLabel,
       neighbourhood: neighbourhood || 'Campus District',
-      typeLabel: type === 'room' ? 'Private Room' : (type === 'studio' ? 'Studio' : 'Apartment'),
+      propertyType: type,
       rentPKR: rent,
-      status: 'Available',
-      views: 1,
-      inquiriesCount: 0,
-      imageUrl: 'images/listings/room-4.jpg',
-    });
+      imageUrl: 'images/listings/room-4.jpg'
+    }).catch(() => ({ ok: false, skipped: true }));
+
+    if (remoteRes.ok && remoteRes.listing) {
+      sellerListings.unshift({
+        ...remoteRes.listing,
+        status: 'Pending Approval',
+        views: 0,
+        inquiriesCount: 0
+      });
+    } else {
+      sellerListings.unshift({
+        id: `seller-${Date.now()}`,
+        title,
+        cityLabel,
+        neighbourhood: neighbourhood || 'Campus District',
+        typeLabel: type === 'room' ? 'Private Room' : (type === 'studio' ? 'Studio' : 'Apartment'),
+        rentPKR: rent,
+        status: 'Available',
+        views: 1,
+        inquiriesCount: 0,
+        imageUrl: 'images/listings/room-4.jpg',
+      });
+    }
 
     renderSellerListings();
     form.reset();
@@ -212,6 +232,32 @@ document.addEventListener('DOMContentLoaded', () => {
   renderSellerListings();
   renderInquiries();
   initNewListingModal();
+
+  fetchHostDashboardDataFromSupabase().then((hostData) => {
+    if (!hostData) return;
+    if (hostData.listings.length > 0) {
+      sellerListings = hostData.listings.map(l => ({
+        ...l,
+        status: l.status === 'approved' ? 'Approved' : (l.status === 'rejected' ? 'Rejected' : 'Pending Approval'),
+        views: 0,
+        inquiriesCount: hostData.inquiries.filter(i => i.listing_id === l.id).length
+      }));
+      renderSellerListings();
+    }
+    if (hostData.inquiries.length > 0) {
+      mockInquiries.length = 0;
+      hostData.inquiries.forEach(i => {
+        mockInquiries.push({
+          studentName: i.sender_name,
+          university: i.sender_email || 'Student',
+          date: new Date(i.created_at).toLocaleDateString(),
+          message: i.message,
+          listingTitle: i.room_listings?.title || 'Room Listing'
+        });
+      });
+      renderInquiries();
+    }
+  }).catch(() => {});
 
   if (typeof window !== 'undefined' && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     window.gsap.fromTo('.stat-card',

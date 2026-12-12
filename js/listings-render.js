@@ -11,6 +11,7 @@ import { DEMO_LISTINGS, CITY_FILTERS, formatPKR, getListingRent, FALLBACK_IMAGE_
 import { openDetail } from './room-detail.js';
 import { isSaved, toggleSaved, syncAllSaveButtons } from './saved-rooms.js';
 import { animateListingCards, refreshScrollTrigger } from './animations.js';
+import { fetchApprovedListingsFromSupabase } from './supabase-data.js';
 
 /* ----------------------------------------------------------------
    Utility
@@ -320,5 +321,14 @@ export function initListingSection() {
       initSaveButtons(gridEl);
       initCardClicks(gridEl);
     }
+
+    fetchApprovedListingsFromSupabase().then((liveListings) => {
+      if (!Array.isArray(liveListings) || liveListings.length === 0) return;
+      const combined = [...liveListings, ...DEMO_LISTINGS];
+      if (typeof window !== 'undefined') window.__RR_LIVE_LISTINGS__ = combined;
+      renderListings(combined, gridEl, { animate: false });
+      const countEl = qs('#resultsCount');
+      if (countEl) countEl.textContent = `${combined.length} rooms available`;
+    }).catch(() => {});
   }
 }

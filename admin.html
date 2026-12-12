@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="admin.css" />
 
+  <!-- Load public Supabase env config if generated -->
+  <script src="js/supabase-env.js"></script>
+
   <!-- Apply saved Light/Dark theme before paint -->
   <script>
     (function () {
@@ -34,7 +37,55 @@
 
 <body class="dash-page admin-page">
 
-  <div class="dash-shell">
+  <!-- ── SUPABASE ADMIN AUTH GATE (Protects live admin access) ── -->
+  <section class="admin-gate" id="adminAuthGate" hidden aria-label="Admin authentication">
+    <div class="admin-gate__card">
+      <div class="admin-gate__brand">
+        <span class="admin-brand__logo" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+        <div>
+          <h1 class="admin-gate__title">RoomRent Admin Console</h1>
+          <p class="admin-gate__sub">Protected access — Supabase administrator role required.</p>
+        </div>
+      </div>
+
+      <!-- Login Box -->
+      <div id="adminGateLoginBox">
+        <div class="admin-gate__alert" id="adminGateError" hidden role="alert"></div>
+        <form id="adminGateForm" novalidate>
+          <div class="mb-3">
+            <label for="adminGateEmail" class="profile-label mb-1">Admin Email</label>
+            <input type="email" id="adminGateEmail" class="input-rr" placeholder="admin@roomrent.pk" required autocomplete="email" />
+          </div>
+          <div class="mb-4">
+            <label for="adminGatePassword" class="profile-label mb-1">Password</label>
+            <input type="password" id="adminGatePassword" class="input-rr" placeholder="Enter admin password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn-rr btn-rr-primary w-100" id="adminGateSubmit">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign In to Admin Console
+          </button>
+        </form>
+        <div class="admin-gate__links">
+          <a href="index.html">Back to Public Website</a>
+          <button type="button" class="admin-gate__link-btn" id="adminGateDemoBtn">Open Offline Demo Preview</button>
+        </div>
+      </div>
+
+      <!-- Access Denied Box (logged in as student/host) -->
+      <div id="adminGateDeniedBox" hidden>
+        <div class="admin-gate__alert" role="alert">
+          <strong>Access Denied:</strong> Your signed-in account (<span id="adminGateUserEmail"></span>) does not have administrator privileges.
+        </div>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm" id="adminGateSignOutBtn">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign Out
+          </button>
+          <a href="index.html" class="btn-rr btn-rr-primary btn-rr-sm">Back to Website</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dash-shell" id="adminShell">
 
     <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
     <aside class="dash-sidebar admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
@@ -56,10 +107,10 @@
 
       <!-- Admin Profile Summary -->
       <div class="admin-profile">
-        <div class="admin-profile__avatar" aria-hidden="true">AT</div>
+        <div class="admin-profile__avatar" id="adminProfileAvatar" aria-hidden="true">AT</div>
         <div class="admin-profile__info">
-          <p class="admin-profile__name">Amina Tariq</p>
-          <p class="admin-profile__role">Demo Platform Moderator</p>
+          <p class="admin-profile__name" id="adminProfileName">Amina Tariq</p>
+          <p class="admin-profile__role" id="adminProfileRole">Demo Platform Moderator</p>
         </div>
       </div>
 
@@ -117,6 +168,10 @@
           <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
           <span>Reset Demo Data</span>
         </button>
+        <button type="button" class="admin-reset-btn mt-2" id="adminSignOutBtn" hidden>
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          <span>Sign Out</span>
+        </button>
       </div>
 
     </aside>
@@ -127,11 +182,11 @@
     <!-- ── MAIN CONTENT ────────────────────────────────────────── -->
     <div class="dash-main">
 
-      <!-- Demo Mode Banner -->
-      <div class="admin-demo-banner" role="note">
+      <!-- Demo / Live Mode Banner -->
+      <div class="admin-demo-banner" id="adminDemoBanner" role="note">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-        <span>
-          <strong>Demo Admin Mode</strong> — Using sample frontend data stored locally in your browser. No Supabase backend is connected yet.
+        <span id="adminBannerText">
+          <strong>Demo Admin Mode</strong> — Using sample frontend data stored locally in your browser.
         </span>
       </div>
 

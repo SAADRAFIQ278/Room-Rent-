@@ -76,8 +76,8 @@
 
     <div class="auth-card" id="authCard">
 
-      <!-- Demo notice -->
-      <div class="auth-demo-notice" role="note">
+      <!-- Auth mode notice -->
+      <div class="auth-demo-notice" id="authModeNotice" role="note">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         <div>
           <strong>Frontend-Only Demo Authentication.</strong>
@@ -213,10 +213,20 @@
           <p class="auth-panel__sub">One account connects you to rooms or lets you host students near campus.</p>
         </div>
 
-        <!-- Error message -->
+        <!-- Error & confirmation messages -->
         <div class="auth-error" id="signupError" hidden role="alert"></div>
+        <div class="auth-success-banner" id="signupSuccess" hidden role="status"></div>
 
         <form id="signupForm" novalidate autocomplete="on">
+
+          <!-- Account role -->
+          <div class="auth-field">
+            <label for="signupRole" class="auth-label">I am joining as</label>
+            <select id="signupRole" name="role" class="input-rr" aria-label="Account role">
+              <option value="student">Student (looking for accommodation)</option>
+              <option value="host">Property Owner / Landlord</option>
+            </select>
+          </div>
 
           <!-- Full name -->
           <div class="auth-field">

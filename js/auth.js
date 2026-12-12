@@ -17,10 +17,14 @@
  *   logout()            — clears session, reloads page
  */
 
+import { getSupabaseClient, isSupabaseConfigured, loadSupabaseEnv } from './supabase-client.js';
+
 'use strict';
 
-const SESSION_KEY  = 'rr_demo_session_v1';  // { name, email, ts }
-const ACCOUNTS_KEY = 'rr_demo_accounts_v1'; // [ { name, email, pwHash } ]
+const SESSION_KEY  = 'rr_demo_session_v1';
+const ACCOUNTS_KEY = 'rr_demo_accounts_v1';
+const PROFILE_KEY  = 'rr_profile_v1';
+const MODE_KEY     = 'rr_mode_v1';
 
 /* ----------------------------------------------------------------
    Tiny deterministic hash — NOT cryptographic.
@@ -74,7 +78,74 @@ function clearSession() {
 export function getUser() {
   const s = readSession();
   if (!s) return null;
-  return { name: s.name, email: s.email };
+  return {
+    id: s.id || null,
+    name: s.name,
+    email: s.email,
+    role: s.role || 'student',
+    provider: s.provider || 'demo'
+  };
+}
+
+function syncProfileCacheFromSupabase(authUser, profileRow) {
+  const fullName =
+    profileRow?.full_name ||
+    authUser?.user_metadata?.full_name ||
+    authUser?.email?.split('@')[0] ||
+    'RoomRent User';
+  const role = profileRow?.role || (authUser?.user_metadata?.role === 'host' ? 'host' : 'student');
+  const sessionObj = {
+    id: authUser.id,
+    name: fullName,
+    email: authUser.email,
+    role,
+    verificationStatus: profileRow?.verification_status || 'unverified',
+    accountStatus: profileRow?.account_status || 'active',
+    provider: 'supabase'
+  };
+  writeSession(sessionObj);
+
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({
+      name: fullName,
+      email: authUser.email,
+      phone: profileRow?.phone || '',
+      university: profileRow?.university || '',
+      city: profileRow?.city || ''
+    }));
+    localStorage.setItem(MODE_KEY, JSON.stringify(role === 'host' ? 'seller' : 'buyer'));
+  } catch { /* ignore */ }
+
+  return sessionObj;
+}
+
+export async function refreshSupabaseAuthUser() {
+  await loadSupabaseEnv();
+  if (!isSupabaseConfigured()) return getUser();
+  const supabase = await getSupabaseClient();
+  if (!supabase) return getUser();
+
+  const { data } = await supabase.auth.getSession();
+  const session = data?.session;
+  if (!session?.user) {
+    const existing = readSession();
+    if (existing?.provider === 'supabase') clearSession();
+    return getUser();
+  }
+
+  const { data: profileRow } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', session.user.id)
+    .maybeSingle();
+
+  if (profileRow?.account_status === 'suspended') {
+    await supabase.auth.signOut();
+    clearSession();
+    return null;
+  }
+
+  return syncProfileCacheFromSupabase(session.user, profileRow);
 }
 
 /**
@@ -97,87 +168,152 @@ function ensureDemoAccount() {
   return accounts;
 }
 
-export function demoLogin(email, password, remember = false) {
-  return new Promise((resolve, reject) => {
-    const accounts = ensureDemoAccount();
-    const normalizedEmail = String(email || '').trim().toLowerCase();
+export async function demoLogin(email, password, remember = false) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  await loadSupabaseEnv();
 
+  // Keep demo login working cleanly for explicit demo credentials or unconfigured mode
+  if (!isSupabaseConfigured() || normalizedEmail === 'demo@roomrent.pk') {
+    const accounts = ensureDemoAccount();
     const match = accounts.find(
       a => a.email.toLowerCase() === normalizedEmail
        && a.pwHash === demoHash(password)
     );
-
     if (!match) {
-      reject({ error: 'Email or password is incorrect. Try demo@roomrent.pk / Demo1234!' });
-      return;
+      throw { error: 'Email or password is incorrect. Try demo@roomrent.pk / Demo1234!' };
     }
-
-    const user = { name: match.name, email: match.email, remember: Boolean(remember) };
+    const user = { name: match.name, email: match.email, role: 'student', remember: Boolean(remember), provider: 'demo' };
     writeSession(user);
-    resolve({ user });
+    return { user };
+  }
+
+  const supabase = await getSupabaseClient();
+  if (!supabase) {
+    throw { error: 'Unable to reach Supabase authentication service.' };
+  }
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: normalizedEmail,
+    password
   });
+
+  if (error) {
+    const msg = error.message || 'Invalid email or password.';
+    if (/email not confirmed/i.test(msg)) {
+      throw { error: 'Please confirm your email address using the verification link sent to your inbox.' };
+    }
+    throw { error: msg };
+  }
+
+  const { data: profileRow } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', data.user.id)
+    .maybeSingle();
+
+  if (profileRow?.account_status === 'suspended') {
+    await supabase.auth.signOut();
+    clearSession();
+    throw { error: 'This account has been suspended by an administrator.' };
+  }
+
+  const user = syncProfileCacheFromSupabase(data.user, profileRow);
+  return { user };
 }
 
-/**
- * Demo signup: creates a new account in localStorage.
- * Rejects if the email is already registered.
- *
- * @returns Promise<{ user }> on success, Promise<{ error: string }> on failure
- */
-export function demoSignup(name, email, password) {
-  return new Promise((resolve, reject) => {
+export async function demoSignup(name, email, password, role = 'student') {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const safeRole = role === 'host' ? 'host' : 'student';
+  await loadSupabaseEnv();
+
+  if (!isSupabaseConfigured()) {
     const accounts = ensureDemoAccount();
-    const normalizedEmail = String(email || '').trim().toLowerCase();
-    const exists = accounts.some(a => a.email.toLowerCase() === normalizedEmail);
-
-    if (exists) {
-      reject({ error: 'An account with this email already exists.' });
-      return;
+    if (accounts.some(a => a.email.toLowerCase() === normalizedEmail)) {
+      throw { error: 'An account with this email already exists.' };
     }
-
-    const newAccount = {
-      name:   name.trim(),
-      email:  normalizedEmail,
-      pwHash: demoHash(password),
-    };
-
+    const newAccount = { name: name.trim(), email: normalizedEmail, pwHash: demoHash(password), role: safeRole };
     accounts.push(newAccount);
     writeAccounts(accounts);
-
-    const user = { name: newAccount.name, email: newAccount.email };
+    const user = { name: newAccount.name, email: newAccount.email, role: safeRole, provider: 'demo' };
     writeSession(user);
-    resolve({ user });
-  });
-}
+    return { user };
+  }
 
-/**
- * Demo password reset: updates password hash in localStorage for an existing demo account.
- * Frontend-only simulation (does not send real emails or use Supabase Auth).
- */
-export function demoResetPassword(email, newPassword) {
-  return new Promise((resolve, reject) => {
-    const accounts = ensureDemoAccount();
-    const normalizedEmail = String(email || '').trim().toLowerCase();
-    const idx = accounts.findIndex(a => a.email.toLowerCase() === normalizedEmail);
+  const supabase = await getSupabaseClient();
+  if (!supabase) {
+    throw { error: 'Unable to initialize Supabase authentication.' };
+  }
 
-    if (idx === -1) {
-      reject({ error: 'No demo account found with that email. Try demo@roomrent.pk or create a new account.' });
-      return;
+  const { data, error } = await supabase.auth.signUp({
+    email: normalizedEmail,
+    password,
+    options: {
+      data: {
+        full_name: name.trim(),
+        role: safeRole
+      }
     }
-
-    accounts[idx] = {
-      ...accounts[idx],
-      pwHash: demoHash(newPassword),
-    };
-    writeAccounts(accounts);
-    resolve({ email: accounts[idx].email, name: accounts[idx].name });
   });
+
+  if (error) {
+    throw { error: error.message || 'Could not create account.' };
+  }
+
+  if (data?.session && data?.user) {
+    const { data: profileRow } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', data.user.id)
+      .maybeSingle();
+    const user = syncProfileCacheFromSupabase(data.user, profileRow);
+    return { user };
+  }
+
+  return {
+    user: { name: name.trim(), email: normalizedEmail, role: safeRole, provider: 'supabase' },
+    requiresEmailConfirmation: true
+  };
 }
 
-/**
- * Clears the current session and redirects to the Login page.
- */
-export function logout() {
+export async function demoResetPassword(email, newPassword) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  await loadSupabaseEnv();
+
+  if (!isSupabaseConfigured() || normalizedEmail === 'demo@roomrent.pk') {
+    const accounts = ensureDemoAccount();
+    const idx = accounts.findIndex(a => a.email.toLowerCase() === normalizedEmail);
+    if (idx === -1) {
+      throw { error: 'No demo account found with that email. Try demo@roomrent.pk or create a new account.' };
+    }
+    accounts[idx] = { ...accounts[idx], pwHash: demoHash(newPassword) };
+    writeAccounts(accounts);
+    return { email: accounts[idx].email, name: accounts[idx].name };
+  }
+
+  const supabase = await getSupabaseClient();
+  if (!supabase) {
+    throw { error: 'Unable to initialize Supabase password reset.' };
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+    redirectTo: `${window.location.origin}/auth.html`
+  });
+
+  if (error) {
+    throw { error: error.message || 'Could not send reset link.' };
+  }
+
+  return { email: normalizedEmail, viaSupabaseEmail: true };
+}
+
+export async function logout() {
+  try {
+    await loadSupabaseEnv();
+    if (isSupabaseConfigured()) {
+      const supabase = await getSupabaseClient();
+      if (supabase) await supabase.auth.signOut();
+    }
+  } catch { /* ignore */ }
   clearSession();
   window.location.href = 'auth.html';
 }
@@ -226,7 +362,12 @@ function renderLoggedIn(actionsEl, user) {
         </div>
         <ul class="nav-user-dropdown__list" role="list">
           <li role="menuitem">
-            <a href="#" class="nav-user-dropdown__item">
+            <a href="${user.role === 'admin' ? 'admin.html' : (user.role === 'host' ? 'seller.html' : 'dashboard.html')}" class="nav-user-dropdown__item">
+              <i class="bi bi-grid-1x2" aria-hidden="true"></i> ${user.role === 'admin' ? 'Admin Console' : 'Dashboard'}
+            </a>
+          </li>
+          <li role="menuitem">
+            <a href="profile.html" class="nav-user-dropdown__item">
               <i class="bi bi-person" aria-hidden="true"></i> My Profile
             </a>
           </li>
@@ -235,16 +376,11 @@ function renderLoggedIn(actionsEl, user) {
               <i class="bi bi-bookmark" aria-hidden="true"></i> Saved Rooms
             </a>
           </li>
-          <li role="menuitem">
-            <a href="#" class="nav-user-dropdown__item">
-              <i class="bi bi-chat-text" aria-hidden="true"></i> My Inquiries
-            </a>
-          </li>
         </ul>
         <div class="nav-user-dropdown__footer">
           <p class="nav-user-dropdown__demo-note">
             <i class="bi bi-info-circle" aria-hidden="true"></i>
-            Demo session — not real authentication
+            ${user.provider === 'supabase' ? 'Signed in via Supabase Auth' : 'Demo session — local storage'}
           </p>
           <button type="button" class="nav-user-dropdown__logout" id="navLogoutBtn">
             <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
@@ -324,13 +460,15 @@ export function initAuth() {
   const actionsEl = qs('.rr-navbar__actions');
   if (!actionsEl) return;
 
-  const user = getUser();
+  const renderState = (user) => {
+    if (user) renderLoggedIn(actionsEl, user);
+    else renderLoggedOut(actionsEl);
+    updateDrawerAuth(user);
+  };
 
-  if (user) {
-    renderLoggedIn(actionsEl, user);
-  } else {
-    renderLoggedOut(actionsEl);
-  }
+  renderState(getUser());
 
-  updateDrawerAuth(user);
+  refreshSupabaseAuthUser().then((syncedUser) => {
+    renderState(syncedUser);
+  }).catch(() => {});
 }
