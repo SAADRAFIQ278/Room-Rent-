@@ -14,6 +14,15 @@ import { fetchSavedRoomIdsFromSupabase, syncSavedRoomToSupabase, isUuid } from '
 const qs  = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const LS_KEY = 'rr_saved_ids_v1';
 
 function lsRead() {
@@ -110,24 +119,32 @@ function buildSavedCard(listing) {
   card.setAttribute('role', 'listitem');
   card.setAttribute('aria-label', `${title} — ${typeLabel} in ${neighbourhood}, ${cityLabel}`);
 
+  const safeTitle = escHtml(title);
+  const safeType = escHtml(typeLabel);
+  const safeCity = escHtml(cityLabel);
+  const safeArea = escHtml(neighbourhood);
+  const safeImgUrl = escHtml(imageUrl || FALLBACK_IMAGE_DATA_URI);
+  const safeImgAlt = escHtml(imageAlt || title);
+  const safeId = escHtml(id);
+
   card.innerHTML = `
     <div class="saved-card__image img-placeholder">
       <img
-        src="${imageUrl || FALLBACK_IMAGE_DATA_URI}"
-        alt="${imageAlt || title}"
+        src="${safeImgUrl}"
+        alt="${safeImgAlt}"
         loading="lazy"
         decoding="async"
       />
     </div>
     <div class="saved-card__body">
       <div class="saved-card__meta">
-        <span class="tag-rr tag-rr-neutral saved-card__type">${typeLabel}</span>
-        <span class="saved-card__city">${cityLabel}</span>
+        <span class="tag-rr tag-rr-neutral saved-card__type">${safeType}</span>
+        <span class="saved-card__city">${safeCity}</span>
       </div>
-      <h3 class="saved-card__title">${title}</h3>
+      <h3 class="saved-card__title">${safeTitle}</h3>
       <p class="saved-card__location">
         <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
-        ${neighbourhood}, ${cityLabel}
+        ${safeArea}, ${safeCity}
       </p>
       <div class="saved-card__price">
         <span class="price-rr" aria-label="Rs. ${formattedRent} per month">
@@ -140,16 +157,16 @@ function buildSavedCard(listing) {
         <button
           type="button"
           class="btn-rr btn-rr-secondary btn-rr-sm saved-card__view"
-          aria-label="View details for ${title}"
-          data-detail-id="${id}"
+          aria-label="View details for ${safeTitle}"
+          data-detail-id="${safeId}"
         >
           <i class="bi bi-eye" aria-hidden="true"></i> View Details
         </button>
         <button
           type="button"
           class="saved-card__remove"
-          aria-label="Remove ${title} from saved rooms"
-          data-listing-id="${id}"
+          aria-label="Remove ${safeTitle} from saved rooms"
+          data-listing-id="${safeId}"
           title="Remove from saved"
         >
           <i class="bi bi-bookmark-fill" aria-hidden="true"></i>
@@ -253,6 +270,12 @@ export function hideSavedPanel() {
 export function initSavedRooms() {
   updateCountBadge();
   renderSavedPanel();
+
+  window.addEventListener('rr:listings-loaded', () => {
+    syncAllSaveButtons();
+    updateCountBadge();
+    renderSavedPanel();
+  });
 
   fetchSavedRoomIdsFromSupabase().then((remoteIds) => {
     if (!Array.isArray(remoteIds)) return;

@@ -30,7 +30,7 @@ const state = {
   sort:         'default', // 'default' | 'rent-asc' | 'rent-desc'
 };
 
-let currentResults = [...DEMO_LISTINGS];
+let currentResults = [];
 
 export function getCurrentResults() { return currentResults; }
 
@@ -116,9 +116,13 @@ function runAndRender({ immediate = false, skipScrollRefresh = false } = {}) {
   const gridEl = qs('#listingGrid');
   if (!gridEl) return;
 
-  const sourceListings = (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__))
-    ? window.__RR_LIVE_LISTINGS__
-    : [];
+  if (typeof window === 'undefined' || !Array.isArray(window.__RR_LIVE_LISTINGS__)) {
+    const countEl = qs('#resultsCount');
+    if (countEl) countEl.textContent = 'Loading accommodations…';
+    return;
+  }
+
+  const sourceListings = window.__RR_LIVE_LISTINGS__;
   currentResults = applySort(applyFilters(sourceListings));
 
   renderListings(currentResults, gridEl, { immediate });
@@ -499,7 +503,7 @@ function buildResultsBar() {
   bar.innerHTML = `
     <div class="results-bar__left">
       <span id="resultsCount" class="results-bar__count" aria-live="polite" aria-atomic="true">
-        ${DEMO_LISTINGS.length} accommodations available
+        Loading accommodations…
       </span>
       <div id="activePills" class="active-pills" aria-label="Active filters" hidden></div>
       <button
@@ -537,6 +541,10 @@ export function initSearch() {
   wireSortSelect();
   wireCityChips();
   wireClearAll();
+
+  window.addEventListener('rr:listings-loaded', () => {
+    runAndRender({ immediate: true });
+  });
 
   runAndRender();
 }

@@ -13,13 +13,50 @@ import { initDashboard } from './dashboard.js';
 import { getProfile } from './profile-store.js';
 import { getSavedIds } from './saved-rooms.js';
 import { getRecentlyViewed } from './profile-store.js';
-import { DEMO_LISTINGS, formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } from './listings-data.js';
-import { fetchStudentInquiriesFromSupabase } from './supabase-data.js';
+import { formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } from './listings-data.js';
+import { fetchApprovedListingsFromSupabase, fetchStudentInquiriesFromSupabase } from './supabase-data.js';
 
 'use strict';
 
 const qs  = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderMiniListingItem(listing) {
+  const rent = getListingRent(listing);
+  const safeTitle = escHtml(listing.title);
+  const safeArea = escHtml(listing.neighbourhood);
+  const safeCity = escHtml(listing.cityLabel);
+  const safeType = escHtml(listing.typeLabel);
+  const safeImg = escHtml(listing.imageUrl || FALLBACK_IMAGE_DATA_URI);
+  return `
+    <div class="saved-mini-item">
+      <img src="${safeImg}" alt="${safeTitle}" class="saved-mini-item__img" loading="lazy" />
+      <div class="saved-mini-item__body">
+        <h4 class="saved-mini-item__title">${safeTitle}</h4>
+        <p class="saved-mini-item__meta">${safeArea}, ${safeCity} · ${safeType}</p>
+      </div>
+      <div class="saved-mini-item__price">
+        <span class="price-rr price-rr--sm">
+          <span class="price-rr__prefix">Rs.</span>
+          <span class="price-rr__amount">${formatPKR(rent)}</span>
+          <span class="price-rr__period">/mo</span>
+        </span>
+      </div>
+      <a href="index.html#featured" class="btn-rr btn-rr-secondary btn-rr-sm" style="margin-left:auto;">
+        View Details
+      </a>
+    </div>
+  `;
+}
 
 function initBuyerContent() {
   const profile = getProfile();
@@ -31,119 +68,62 @@ function initBuyerContent() {
     welcomeTitle.textContent = `Good to see you, ${firstName}`;
   }
 
-  // Saved rooms
   const savedIds = getSavedIds();
-  const statSaved = qs('#statSaved');
-  if (statSaved) {
-    statSaved.textContent = String(savedIds.size);
-  }
-
-  const savedMiniList = qs('#savedMiniList');
-  if (savedMiniList) {
-    const savedListings = DEMO_LISTINGS.filter(l => savedIds.has(l.id));
-
-    if (savedListings.length === 0) {
-      savedMiniList.innerHTML = `
-        <div class="dash-empty">
-          <i class="bi bi-bookmark" aria-hidden="true"></i>
-          <p class="dash-empty__title">No saved accommodations yet</p>
-          <p class="dash-empty__text">Explore campus rooms, hostels, and flats to build your shortlist.</p>
-          <a href="index.html#featured" class="btn-rr btn-rr-primary btn-rr-sm" style="margin-top:var(--space-2)">
-            <i class="bi bi-compass" aria-hidden="true"></i> Browse Rooms
-          </a>
-        </div>
-      `;
-    } else {
-      savedMiniList.className = 'saved-mini-list';
-      savedMiniList.innerHTML = savedListings.map(listing => {
-        const rent = getListingRent(listing);
-        return `
-          <div class="saved-mini-item">
-            <img
-              src="${listing.imageUrl || FALLBACK_IMAGE_DATA_URI}"
-              alt="${listing.title}"
-              class="saved-mini-item__img"
-              loading="lazy"
-            />
-            <div class="saved-mini-item__body">
-              <h4 class="saved-mini-item__title">${listing.title}</h4>
-              <p class="saved-mini-item__meta">${listing.neighbourhood}, ${listing.cityLabel} · ${listing.typeLabel}</p>
-            </div>
-            <div class="saved-mini-item__price">
-              <span class="price-rr price-rr--sm">
-                <span class="price-rr__prefix">Rs.</span>
-                <span class="price-rr__amount">${formatPKR(rent)}</span>
-                <span class="price-rr__period">/mo</span>
-              </span>
-            </div>
-            <a href="index.html#featured" class="btn-rr btn-rr-secondary btn-rr-sm" style="margin-left:auto;">
-              View Details
-            </a>
-          </div>
-        `;
-      }).join('');
-
-      // Graceful image fallbacks
-      qsa('img', savedMiniList).forEach(img => {
-        img.addEventListener('error', () => { img.src = FALLBACK_IMAGE_DATA_URI; }, { once: true });
-      });
-    }
-  }
-
-  // Recently viewed
   const recentIds = getRecentlyViewed();
+  const statSaved = qs('#statSaved');
   const statRecent = qs('#statRecent');
-  if (statRecent) {
-    statRecent.textContent = String(recentIds.length);
-  }
-
+  const savedMiniList = qs('#savedMiniList');
   const recentList = qs('#recentList');
-  if (recentList) {
-    const recentListings = DEMO_LISTINGS.filter(l => recentIds.includes(l.id));
 
-    if (recentListings.length === 0) {
-      recentList.innerHTML = `
-        <div class="dash-empty">
-          <i class="bi bi-clock-history" aria-hidden="true"></i>
-          <p class="dash-empty__title">No browsing history</p>
-          <p class="dash-empty__text">Accommodations you inspect on RoomRent will appear here for quick access.</p>
-        </div>
-      `;
-    } else {
-      recentList.className = 'saved-mini-list';
-      recentList.innerHTML = recentListings.map(listing => {
-        const rent = getListingRent(listing);
-        return `
-          <div class="saved-mini-item">
-            <img
-              src="${listing.imageUrl || FALLBACK_IMAGE_DATA_URI}"
-              alt="${listing.title}"
-              class="saved-mini-item__img"
-              loading="lazy"
-            />
-            <div class="saved-mini-item__body">
-              <h4 class="saved-mini-item__title">${listing.title}</h4>
-              <p class="saved-mini-item__meta">${listing.neighbourhood}, ${listing.cityLabel} · ${listing.typeLabel}</p>
-            </div>
-            <div class="saved-mini-item__price">
-              <span class="price-rr price-rr--sm">
-                <span class="price-rr__prefix">Rs.</span>
-                <span class="price-rr__amount">${formatPKR(rent)}</span>
-                <span class="price-rr__period">/mo</span>
-              </span>
-            </div>
-            <a href="index.html#featured" class="btn-rr btn-rr-secondary btn-rr-sm" style="margin-left:auto;">
-              View Details
+  if (statSaved) statSaved.textContent = '0';
+  if (statRecent) statRecent.textContent = '0';
+
+  fetchApprovedListingsFromSupabase().then((liveListings) => {
+    const source = Array.isArray(liveListings) ? liveListings : [];
+
+    const savedListings = source.filter(l => savedIds.has(l.id));
+    if (statSaved) statSaved.textContent = String(savedListings.length);
+    if (savedMiniList) {
+      if (savedListings.length === 0) {
+        savedMiniList.innerHTML = `
+          <div class="dash-empty">
+            <i class="bi bi-bookmark" aria-hidden="true"></i>
+            <p class="dash-empty__title">No saved accommodations yet</p>
+            <p class="dash-empty__text">Explore campus rooms, hostels, and flats to build your shortlist.</p>
+            <a href="index.html#featured" class="btn-rr btn-rr-primary btn-rr-sm" style="margin-top:var(--space-2)">
+              <i class="bi bi-compass" aria-hidden="true"></i> Browse Rooms
             </a>
           </div>
         `;
-      }).join('');
-
-      qsa('img', recentList).forEach(img => {
-        img.addEventListener('error', () => { img.src = FALLBACK_IMAGE_DATA_URI; }, { once: true });
-      });
+      } else {
+        savedMiniList.className = 'saved-mini-list';
+        savedMiniList.innerHTML = savedListings.map(renderMiniListingItem).join('');
+        qsa('img', savedMiniList).forEach(img => {
+          img.addEventListener('error', () => { img.src = FALLBACK_IMAGE_DATA_URI; }, { once: true });
+        });
+      }
     }
-  }
+
+    const recentListings = source.filter(l => recentIds.includes(l.id));
+    if (statRecent) statRecent.textContent = String(recentListings.length);
+    if (recentList) {
+      if (recentListings.length === 0) {
+        recentList.innerHTML = `
+          <div class="dash-empty">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <p class="dash-empty__title">No browsing history</p>
+            <p class="dash-empty__text">Accommodations you inspect on RoomRent will appear here for quick access.</p>
+          </div>
+        `;
+      } else {
+        recentList.className = 'saved-mini-list';
+        recentList.innerHTML = recentListings.map(renderMiniListingItem).join('');
+        qsa('img', recentList).forEach(img => {
+          img.addEventListener('error', () => { img.src = FALLBACK_IMAGE_DATA_URI; }, { once: true });
+        });
+      }
+    }
+  }).catch(() => {});
 
   // Direct Host Inquiries (Supabase live inquiries)
   const statInquiries = qs('#statInquiries');
@@ -156,18 +136,20 @@ function initBuyerContent() {
     if (statInquiries) statInquiries.textContent = String(remoteInqs.length);
     if (!inquiriesList || remoteInqs.length === 0) return;
     inquiriesList.innerHTML = remoteInqs.map(inq => {
-      const title = inq.room_listings?.title || 'Room Inquiry';
-      const city = inq.room_listings?.city || '';
+      const title = escHtml(inq.room_listings?.title || 'Room Inquiry');
+      const city = escHtml(inq.room_listings?.city || '');
+      const status = escHtml(inq.status || 'sent');
+      const msg = escHtml(inq.message || '');
       const rent = formatPKR(inq.room_listings?.rent_pkr || 15000);
       const imgs = Array.isArray(inq.room_listings?.images) ? inq.room_listings.images : [];
-      const thumb = imgs[0]?.url || (typeof imgs[0] === 'string' ? imgs[0] : FALLBACK_IMAGE_DATA_URI);
+      const thumb = escHtml(imgs[0]?.url || (typeof imgs[0] === 'string' ? imgs[0] : FALLBACK_IMAGE_DATA_URI));
       return `
         <div class="saved-mini-item">
           <img src="${thumb}" alt="${title}" class="saved-mini-item__img" loading="lazy" />
           <div class="saved-mini-item__body">
             <h4 class="saved-mini-item__title">${title}</h4>
-            <p class="saved-mini-item__meta"><span class="badge bg-success-subtle text-success">${inq.status || 'sent'}</span> · ${city}</p>
-            <p class="saved-mini-item__quote">"${inq.message || ''}"</p>
+            <p class="saved-mini-item__meta"><span class="badge bg-success-subtle text-success">${status}</span> · ${city}</p>
+            <p class="saved-mini-item__quote">"${msg}"</p>
           </div>
           <div class="saved-mini-item__price">
             <span class="price-rr price-rr--sm">

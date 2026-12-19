@@ -59,20 +59,27 @@ function populateProfileForm() {
       phone: updatedPhone,
     });
 
-    await updateMyProfileInSupabase({
+    const sbRes = await updateMyProfileInSupabase({
       name: updatedName,
       university: updatedUni,
       city: updatedCity,
       phone: updatedPhone,
-    }).catch(() => {});
+    }).catch((err) => ({ ok: false, error: err?.message || 'Database update failed.' }));
 
     if (avatarLg) avatarLg.textContent = newProfile.avatarInitials;
     if (avatarName) avatarName.textContent = newProfile.name;
 
     const notice = qs('#profileSaveNotice');
     if (notice) {
+      if (sbRes && sbRes.ok === false) {
+        notice.textContent = sbRes.error || 'Could not save to server.';
+        notice.style.color = 'var(--clr-error, #b91c1c)';
+      } else {
+        notice.textContent = 'Profile saved';
+        notice.style.color = '';
+      }
       notice.style.display = 'inline-flex';
-      setTimeout(() => { notice.style.display = 'none'; }, 3000);
+      setTimeout(() => { notice.style.display = 'none'; }, 3500);
     }
   });
 }

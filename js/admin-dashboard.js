@@ -63,7 +63,11 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Persist only UI preferences — never store user PII/records in localStorage
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        activeSection: state.activeSection,
+        settings: state.settings
+      }));
       return true;
     } catch (e) {
       showToast('Could not save changes to localStorage.', 'error');
@@ -695,18 +699,23 @@
       showToast('Unable to update listing — item not found.', 'error');
       return;
     }
-    item.status = action === 'approve' ? 'approved' : 'rejected';
+    var prevStatus = item.status;
+    var nextStatus = action === 'approve' ? 'approved' : 'rejected';
     if (sbState.liveMode) {
-      sbRest('room_listings?id=eq.' + encodeURIComponent(id), 'PATCH', { status: item.status })
+      sbRest('room_listings?id=eq.' + encodeURIComponent(id), 'PATCH', { status: nextStatus })
         .then(function () {
+          item.status = nextStatus;
           renderAll();
           showToast(action === 'approve' ? 'Listing approved in Supabase.' : 'Listing rejected in Supabase.', action === 'approve' ? 'success' : 'info');
         })
         .catch(function (err) {
+          item.status = prevStatus;
+          renderAll();
           showToast(err.message || 'Failed to update listing in Supabase.', 'error');
         });
       return;
     }
+    item.status = nextStatus;
     saveState();
     renderAll();
     showToast(
@@ -725,35 +734,46 @@
       showToast('Unable to update user — record not found.', 'error');
       return;
     }
+    var prevVerified = user.verified;
+    var prevAccountStatus = user.status;
+    var nextVerified = prevVerified;
+    var nextAccountStatus = prevAccountStatus;
     var patchBody = {};
     var toastMsg = '';
     var toastType = 'success';
     if (action === 'verify') {
-      user.verified = 'verified';
-      if (user.status === 'pending') user.status = 'active';
-      patchBody = { verification_status: 'verified', account_status: user.status };
+      nextVerified = 'verified';
+      if (nextAccountStatus === 'pending') nextAccountStatus = 'active';
+      patchBody = { verification_status: 'verified', account_status: nextAccountStatus };
       toastMsg = user.name + ' marked verified';
     } else if (action === 'suspend') {
-      user.status = 'suspended';
+      nextAccountStatus = 'suspended';
       patchBody = { account_status: 'suspended' };
       toastMsg = user.name + ' account suspended';
       toastType = 'info';
     } else if (action === 'activate') {
-      user.status = 'active';
+      nextAccountStatus = 'active';
       patchBody = { account_status: 'active' };
       toastMsg = user.name + ' account activated';
     }
     if (sbState.liveMode) {
       sbRest('profiles?id=eq.' + encodeURIComponent(uid), 'PATCH', patchBody)
         .then(function () {
+          user.verified = nextVerified;
+          user.status = nextAccountStatus;
           renderAll();
           showToast(toastMsg + ' in Supabase.', toastType);
         })
         .catch(function (err) {
+          user.verified = prevVerified;
+          user.status = prevAccountStatus;
+          renderAll();
           showToast(err.message || 'Failed to update user in Supabase.', 'error');
         });
       return;
     }
+    user.verified = nextVerified;
+    user.status = nextAccountStatus;
     saveState();
     renderAll();
     showToast(toastMsg + '.', toastType);
@@ -769,13 +789,13 @@
       showToast('Complaint record not found.', 'error');
       return;
     }
-    rep.status = action;
     if (sbState.liveMode) {
       sbRest('reports?id=eq.' + encodeURIComponent(rid), 'PATCH', {
         status: action,
         reviewed_by: sbState.adminProfile?.id || null,
         reviewed_at: new Date().toISOString()
       }).then(function () {
+        rep.status = action;
         renderAll();
         showToast('Report #' + rep.id + ' marked as ' + action + ' in Supabase.', action === 'resolved' ? 'success' : 'info');
       }).catch(function (err) {
@@ -783,6 +803,7 @@
       });
       return;
     }
+    rep.status = action;
     saveState();
     renderAll();
     showToast(
@@ -853,12 +874,8 @@
           showToast('Verification request not found.', 'error');
           return;
         }
-        ver.status = vAct;
         var linkedUser = state.users.find(function (u) { return u.id === ver.userId; });
-        if (linkedUser) {
-          linkedUser.verified = vAct === 'approved' ? 'verified' : 'unverified';
-          if (vAct === 'approved' && linkedUser.status === 'pending') linkedUser.status = 'active';
-        }
+        var nextUserStatus = linkedUser ? ((vAct === 'approved' && linkedUser.status === 'pending') ? 'active' : linkedUser.status) : null;
         if (sbState.liveMode) {
           Promise.all([
             sbRest('verification_requests?id=eq.' + encodeURIComponent(vid), 'PATCH', {
@@ -868,15 +885,25 @@
             }),
             linkedUser ? sbRest('profiles?id=eq.' + encodeURIComponent(linkedUser.id), 'PATCH', {
               verification_status: vAct === 'approved' ? 'verified' : 'rejected',
-              account_status: linkedUser.status
+              account_status: nextUserStatus
             }) : Promise.resolve()
           ]).then(function () {
+            ver.status = vAct;
+            if (linkedUser) {
+              linkedUser.verified = vAct === 'approved' ? 'verified' : 'unverified';
+              linkedUser.status = nextUserStatus;
+            }
             renderAll();
             showToast(vAct === 'approved' ? 'Verification approved in Supabase.' : 'Verification rejected in Supabase.', vAct === 'approved' ? 'success' : 'info');
           }).catch(function (err) {
             showToast(err.message || 'Failed to update verification.', 'error');
           });
           return;
+        }
+        ver.status = vAct;
+        if (linkedUser) {
+          linkedUser.verified = vAct === 'approved' ? 'verified' : 'unverified';
+          linkedUser.status = nextUserStatus;
         }
         saveState();
         renderAll();

@@ -11,8 +11,18 @@
 import { DEMO_LISTINGS, formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } from './listings-data.js';
 import { isSaved, toggleSaved } from './saved-rooms.js';
 import { getUser } from './auth.js';
+import { addRecentlyViewed } from './profile-store.js';
 import { animateModalOpen, animateModalClose } from './animations.js';
 import { submitInquiryToSupabase, submitReportToSupabase } from './supabase-data.js';
+
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 const INQUIRIES_LS_KEY = 'rr_inquiries_v1';
 
@@ -130,19 +140,26 @@ function buildModalContent(listing) {
   }
   activeImgIndex = 0;
 
+  const safeTitle = escHtml(title);
+  const safeDesc = escHtml(description);
+  const safeArea = escHtml(neighbourhood);
+  const safeCity = escHtml(cityLabel);
+  const safeType = escHtml(typeLabel);
+  const safeDist = escHtml(distStr);
+
   const thumbsHtml = galleryImages.map((img, i) => `
     <button class="rd-thumb${i === 0 ? ' is-active' : ''}"
       type="button"
       role="tab" aria-selected="${i === 0}"
       aria-label="View photo ${i + 1}" data-index="${i}"
       tabindex="${i === 0 ? '0' : '-1'}">
-      <img src="${img.url}" alt="" loading="lazy" decoding="async" />
+      <img src="${escHtml(img.url)}" alt="" loading="lazy" decoding="async" />
     </button>`).join('');
 
   const facilitiesHtml = (facilities || []).map(f => `
     <li class="rd-facility">
-      <span class="rd-facility__icon" aria-hidden="true"><i class="bi ${f.icon}"></i></span>
-      <span class="rd-facility__label">${f.label}</span>
+      <span class="rd-facility__icon" aria-hidden="true"><i class="bi ${escHtml(f.icon)}"></i></span>
+      <span class="rd-facility__label">${escHtml(f.label)}</span>
     </li>`).join('');
 
   const detailPills = [];
@@ -182,7 +199,7 @@ function buildModalContent(listing) {
   return `
     <div class="rd-gallery">
       <div class="rd-gallery__main img-placeholder" id="rdMainImgWrap">
-        <img id="rdMainImg" src="${galleryImages[0].url}" alt="${galleryImages[0].alt}"
+        <img id="rdMainImg" src="${escHtml(galleryImages[0].url)}" alt="${escHtml(galleryImages[0].alt)}"
           loading="eager" decoding="async" />
         <div class="rd-gallery__controls">
           <button class="rd-gallery__arrow rd-gallery__arrow--prev" id="rdPrev" type="button" aria-label="Previous photo">
@@ -201,17 +218,17 @@ function buildModalContent(listing) {
     <div class="rd-panel">
       <div class="rd-panel__header">
         <div class="rd-header-badges">
-          <span class="tag-rr tag-rr-neutral rd-type-badge">${typeLabel}</span>
+          <span class="tag-rr tag-rr-neutral rd-type-badge">${safeType}</span>
           <span class="tag-rr ${avail.tagClass}">
             <span class="tag-rr__dot" aria-hidden="true"></span>
-            ${availText}
+            ${escHtml(availText)}
           </span>
         </div>
-        <h2 class="rd-title" id="rdModalTitle">${title}</h2>
+        <h2 class="rd-title" id="rdModalTitle">${safeTitle}</h2>
         <p class="rd-location">
           <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
-          <strong>${neighbourhood}, ${cityLabel}</strong>
-          <span class="rd-location__dist">&nbsp;·&nbsp;${distStr}</span>
+          <strong>${safeArea}, ${safeCity}</strong>
+          <span class="rd-location__dist">&nbsp;·&nbsp;${safeDist}</span>
         </p>
         <div class="rd-price-row">
           <span class="price-rr price-rr--lg" aria-label="Rs. ${formattedRent} per month">
@@ -225,7 +242,7 @@ function buildModalContent(listing) {
 
       <section class="rd-section" aria-labelledby="rd-desc-heading">
         <h3 class="rd-section__heading" id="rd-desc-heading">About This Space</h3>
-        <p class="rd-description">${description}</p>
+        <p class="rd-description">${safeDesc}</p>
       </section>
 
       ${detailPillsSection}
@@ -239,7 +256,7 @@ function buildModalContent(listing) {
 
       <div class="rd-demo-note" role="note">
         <i class="bi bi-shield-check" aria-hidden="true"></i>
-        <span>Demo listing for preview. Student flatmate matching and direct landlord inquiries are active in this demonstration.</span>
+        <span>Verified RoomRent listing. Direct inquiries are delivered securely to the property host.</span>
       </div>
 
       <form class="rd-inquiry-box" id="rdInquiryForm" novalidate aria-labelledby="rd-inquiry-heading">
@@ -262,7 +279,7 @@ function buildModalContent(listing) {
           </div>
           <div class="rd-inquiry-field rd-inquiry-field--full">
             <label for="rdInqMessage" class="rd-inquiry-label">Message <span class="rd-inquiry-req" aria-hidden="true">*</span></label>
-            <textarea id="rdInqMessage" class="rd-inquiry-input rd-inquiry-textarea" rows="2" placeholder="Ask about availability, utilities, or visiting hours for ${title}..." required></textarea>
+            <textarea id="rdInqMessage" class="rd-inquiry-input rd-inquiry-textarea" rows="2" placeholder="Ask about availability, utilities, or visiting hours for ${safeTitle}..." required></textarea>
           </div>
         </div>
         <div class="rd-inquiry-status" id="rdInquiryStatus" role="status" aria-live="polite" hidden></div>
@@ -270,7 +287,7 @@ function buildModalContent(listing) {
 
       <div class="rd-cta-block">
         <button type="submit" form="rdInquiryForm" class="btn-rr btn-rr-primary rd-inquiry-btn" id="rdInquiryBtn"
-          aria-label="Send an inquiry about ${title}">
+          aria-label="Send an inquiry about ${safeTitle}">
           <i class="bi bi-chat-text" aria-hidden="true"></i>
           <span>Send Inquiry to Host</span>
         </button>
@@ -337,6 +354,7 @@ export function openDetail(id) {
   if (!modal || !body || !container) return;
 
   lastFocusedEl = document.activeElement;
+  addRecentlyViewed(listing.id);
   body.innerHTML = buildModalContent(listing);
 
   // Handle image fallbacks in gallery
@@ -399,7 +417,7 @@ export function openDetail(id) {
     inqStatus.hidden = false;
     inqStatus.className = `rd-inquiry-status rd-inquiry-status--${type}`;
     const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
-    inqStatus.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i><span>${text}</span>`;
+    inqStatus.innerHTML = `<i class="bi ${icon}" aria-hidden="true"></i><span>${escHtml(text)}</span>`;
   };
 
   [inqName, inqContact, inqMsg].forEach(input => {
@@ -409,7 +427,7 @@ export function openDetail(id) {
     });
   });
 
-  const handleInquirySubmit = (e) => {
+  const handleInquirySubmit = async (e) => {
     if (e) e.preventDefault();
     if (!inqName || !inqContact || !inqMsg || !inqBtn) return;
 
@@ -446,7 +464,28 @@ export function openDetail(id) {
       return;
     }
 
-    const result = saveInquiryRecord({
+    inqBtn.disabled = true;
+    inqBtn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Sending…</span>';
+
+    if (listing.source === 'supabase') {
+      const sbRes = await submitInquiryToSupabase({
+        listingId:     listing.id,
+        hostId:        listing.hostId,
+        senderName:    nameVal,
+        senderContact: contactVal,
+        moveInDate:    moveInVal,
+        message:       msgVal
+      }).catch((err) => ({ ok: false, error: err?.message || 'Could not send inquiry.' }));
+
+      if (!sbRes || !sbRes.ok) {
+        showInquiryStatus('error', (sbRes && sbRes.error) || 'Please sign in first to send an inquiry to the host.');
+        inqBtn.disabled = false;
+        inqBtn.innerHTML = '<i class="bi bi-chat-text" aria-hidden="true"></i><span>Send Inquiry to Host</span>';
+        return;
+      }
+    }
+
+    saveInquiryRecord({
       id:            'inq-' + Date.now(),
       listingId:     listing.id,
       listingTitle:  listing.title,
@@ -460,22 +499,7 @@ export function openDetail(id) {
       status:        'sent'
     });
 
-    if (!result.ok) {
-      showInquiryStatus('error', result.error);
-      return;
-    }
-
-    // Also persist to Supabase inquiries table when authenticated & listing is live in Supabase
-    submitInquiryToSupabase({
-      listingId:     listing.id,
-      hostId:        listing.hostId,
-      senderName:    nameVal,
-      senderContact: contactVal,
-      moveInDate:    moveInVal,
-      message:       msgVal
-    }).catch(() => {});
-
-    showInquiryStatus('success', `Inquiry sent for "${listing.title}"! Your message has been saved for the host.`);
+    showInquiryStatus('success', `Inquiry sent for "${listing.title}"! Your message has been delivered to the host.`);
     inqMsg.value = '';
     if (inqMoveIn) inqMoveIn.value = '';
 

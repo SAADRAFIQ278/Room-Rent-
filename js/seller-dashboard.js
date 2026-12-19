@@ -18,6 +18,15 @@ window.__RR_DASH_READY = true;
 const qs = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 let sellerListings = [];
 let sellerInquiries = [];
 
@@ -42,17 +51,22 @@ function renderSellerListings() {
             ? '<span class="badge bg-danger-subtle text-danger">Rejected</span>'
             : '<span class="badge bg-warning-subtle text-warning-emphasis">Pending Approval</span>');
       const availLabel = item.isAvailable ? 'Available' : 'Reserved';
+      const safeTitle = escHtml(item.title);
+      const safeImg = escHtml(item.imageUrl || FALLBACK_IMAGE_DATA_URI);
+      const safeArea = escHtml(item.neighbourhood);
+      const safeCity = escHtml(item.cityLabel);
+      const safeType = escHtml(item.typeLabel);
       return `
-        <div class="listing-manage-item" data-id="${item.id}">
+        <div class="listing-manage-item" data-id="${escHtml(item.id)}">
           <img
-            src="${item.imageUrl || FALLBACK_IMAGE_DATA_URI}"
-            alt="${item.title}"
+            src="${safeImg}"
+            alt="${safeTitle}"
             class="listing-manage-item__img"
           />
           <div class="listing-manage-item__body">
-            <h4 class="listing-manage-item__title">${item.title}</h4>
+            <h4 class="listing-manage-item__title">${safeTitle}</h4>
             <p class="listing-manage-item__meta">
-              ${modBadge} · ${availLabel} · ${item.neighbourhood}, ${item.cityLabel} · ${item.typeLabel}
+              ${modBadge} · ${availLabel} · ${safeArea}, ${safeCity} · ${safeType}
             </p>
           </div>
           <div class="listing-manage-item__price">Rs. ${formatPKR(item.rentPKR)}/mo</div>
@@ -121,15 +135,15 @@ function renderInquiries() {
     <div class="p-4 border-bottom" style="background:var(--clr-surface);">
       <div class="d-flex justify-content-between align-items-baseline mb-2 flex-wrap gap-2">
         <h5 style="font-size:var(--text-sm);font-weight:700;margin:0;color:var(--clr-text-primary);">
-          ${inq.studentName} <span class="text-muted fw-normal" style="font-size:var(--text-xs);">(${inq.contact})</span>
+          ${escHtml(inq.studentName)} <span class="text-muted fw-normal" style="font-size:var(--text-xs);">(${escHtml(inq.contact)})</span>
         </h5>
-        <span class="text-muted" style="font-size:var(--text-xs);">${inq.date}</span>
+        <span class="text-muted" style="font-size:var(--text-xs);">${escHtml(inq.date)}</span>
       </div>
       <p style="font-size:var(--text-sm);color:var(--clr-text-secondary);margin-bottom:var(--space-2);">
-        "${inq.message}"
+        "${escHtml(inq.message)}"
       </p>
       <span class="text-muted" style="font-size:var(--text-xs);">
-        <i class="bi bi-tag" aria-hidden="true"></i> Regarding: ${inq.listingTitle}
+        <i class="bi bi-tag" aria-hidden="true"></i> Regarding: ${escHtml(inq.listingTitle)}
       </span>
     </div>
   `).join('');

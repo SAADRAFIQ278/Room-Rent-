@@ -45,12 +45,23 @@ function writeCachedUser(user) {
   } catch { /* ignore */ }
 }
 
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function clearCachedSession() {
   try {
     localStorage.removeItem(AUTH_USER_KEY);
     localStorage.removeItem(LEGACY_DEMO_KEY);
     localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
     localStorage.removeItem(PROFILE_KEY);
+    localStorage.removeItem('rr_saved_ids_v1');
+    localStorage.removeItem('rr_recent_v1');
   } catch { /* ignore */ }
 }
 
@@ -363,24 +374,29 @@ function renderLoggedIn(actionsEl, user) {
   const dashHref = getHomeRouteForRole(user.role);
   const dashLabel = user.role === 'admin' ? 'Admin Console' : (user.role === 'host' ? 'Host Dashboard' : 'Student Dashboard');
 
+  const safeName = escHtml(user.name || 'User');
+  const safeFirst = escHtml((user.name || 'User').split(' ')[0]);
+  const safeEmail = escHtml(user.email || '');
+  const safeInitials = escHtml(initials);
+
   actionsEl.innerHTML = `
     <div class="nav-user-menu" id="navUserMenu">
       <button
         type="button"
         class="nav-user-btn"
         id="navUserBtn"
-        aria-label="User menu for ${user.name}"
+        aria-label="User menu for ${safeName}"
         aria-expanded="false"
         aria-haspopup="true"
       >
-        <span class="nav-user-avatar" aria-hidden="true">${initials}</span>
-        <span class="nav-user-name">${user.name.split(' ')[0]}</span>
+        <span class="nav-user-avatar" aria-hidden="true">${safeInitials}</span>
+        <span class="nav-user-name">${safeFirst}</span>
         <i class="bi bi-chevron-down nav-user-chevron" aria-hidden="true"></i>
       </button>
       <div class="nav-user-dropdown" id="navUserDropdown" role="menu" hidden>
         <div class="nav-user-dropdown__header">
-          <p class="nav-user-dropdown__name">${user.name}</p>
-          <p class="nav-user-dropdown__email">${user.email}</p>
+          <p class="nav-user-dropdown__name">${safeName}</p>
+          <p class="nav-user-dropdown__email">${safeEmail}</p>
         </div>
         <ul class="nav-user-dropdown__list" role="list">
           <li role="menuitem">
@@ -443,12 +459,15 @@ function updateDrawerAuth(user) {
 
   if (user) {
     const dashHref = getHomeRouteForRole(user.role);
+    const safeName = escHtml(user.name || 'User');
+    const safeEmail = escHtml(user.email || '');
+    const safeInitials = escHtml((user.name || 'U').split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase());
     drawerAuth.innerHTML = `
       <div class="drawer-user-info">
-        <span class="drawer-user-avatar">${(user.name || 'U').split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase()}</span>
+        <span class="drawer-user-avatar">${safeInitials}</span>
         <div>
-          <p class="drawer-user-name">${user.name}</p>
-          <p class="drawer-user-email">${user.email}</p>
+          <p class="drawer-user-name">${safeName}</p>
+          <p class="drawer-user-email">${safeEmail}</p>
         </div>
       </div>
       <a href="${dashHref}" class="btn-rr btn-rr-primary w-100 mb-2">Go to Dashboard</a>

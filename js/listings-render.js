@@ -19,6 +19,15 @@ import { fetchApprovedListingsFromSupabase } from './supabase-data.js';
 const qs  = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /* ----------------------------------------------------------------
    Availability badge configuration
 ---------------------------------------------------------------- */
@@ -94,8 +103,8 @@ function buildCard(listing) {
   // Facilities markup (top 3)
   const facilitiesHtml = (facilities || []).slice(0, 3).map(f =>
     `<span class="listing-card__facility">
-       <i class="bi ${f.icon}" aria-hidden="true"></i>
-       <span>${f.label}</span>
+       <i class="bi ${escHtml(f.icon)}" aria-hidden="true"></i>
+       <span>${escHtml(f.label)}</span>
      </span>`
   ).join('');
 
@@ -103,6 +112,15 @@ function buildCard(listing) {
   const distStr = distanceKm
     ? `${distanceKm} km from ${universityNear}`
     : (universityNear ? `Near ${universityNear}` : cityLabel);
+
+  const safeTitle = escHtml(title);
+  const safeDesc = escHtml(description);
+  const safeNeighbourhood = escHtml(neighbourhood);
+  const safeCityLabel = escHtml(cityLabel);
+  const safeTypeLabel = escHtml(typeLabel);
+  const safeDistStr = escHtml(distStr);
+  const safeImgUrl = escHtml(imageUrl || FALLBACK_IMAGE_DATA_URI);
+  const safeImgAlt = escHtml(imageAlt || title);
 
   const savedNow  = isSaved(id);
   const saveLabel = savedNow ? 'Remove from saved' : 'Save this listing';
@@ -118,44 +136,44 @@ function buildCard(listing) {
   article.innerHTML = `
     <div class="card-rr__image listing-card__image-wrap img-placeholder">
       <img
-        src="${imageUrl || FALLBACK_IMAGE_DATA_URI}"
-        alt="${imageAlt || title}"
+        src="${safeImgUrl}"
+        alt="${safeImgAlt}"
         loading="lazy"
         decoding="async"
       />
       <div class="card-rr__image-overlay" aria-hidden="true"></div>
-      <span class="card-rr__image-tag" aria-hidden="true">${typeLabel}</span>
-      <span class="card-rr__city-tag" aria-hidden="true">${cityLabel}</span>
+      <span class="card-rr__image-tag" aria-hidden="true">${safeTypeLabel}</span>
+      <span class="card-rr__city-tag" aria-hidden="true">${safeCityLabel}</span>
     </div>
 
     <div class="card-rr__body listing-card__body">
 
       <div class="listing-card__topline">
-        <span class="tag-rr ${avail.tagClass}" aria-label="Availability: ${availText}">
+        <span class="tag-rr ${avail.tagClass}" aria-label="Availability: ${escHtml(availText)}">
           <span class="tag-rr__dot" aria-hidden="true"></span>
-          ${availText}
+          ${escHtml(availText)}
         </span>
         <button
           class="listing-card__save${savedNow ? ' is-saved' : ''}"
           aria-label="${saveLabel}"
           aria-pressed="${savedNow}"
           title="${saveLabel}"
-          data-listing-id="${id}"
+          data-listing-id="${escHtml(id)}"
           type="button"
         >
           <i class="bi ${saveIcon}" aria-hidden="true"></i>
         </button>
       </div>
 
-      <h3 class="card-rr__title listing-card__title">${title}</h3>
+      <h3 class="card-rr__title listing-card__title">${safeTitle}</h3>
 
       <p class="listing-card__location">
         <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
-        <span class="listing-card__neighbourhood">${neighbourhood}, ${cityLabel}</span>
-        <span class="listing-card__distance" aria-label="${distStr}">&nbsp;·&nbsp;${distStr}</span>
+        <span class="listing-card__neighbourhood">${safeNeighbourhood}, ${safeCityLabel}</span>
+        <span class="listing-card__distance" aria-label="${safeDistStr}">&nbsp;·&nbsp;${safeDistStr}</span>
       </p>
 
-      <p class="listing-card__description">${description}</p>
+      <p class="listing-card__description">${safeDesc}</p>
 
       <div class="listing-card__facilities" aria-label="Facilities">
         ${facilitiesHtml}
@@ -176,8 +194,8 @@ function buildCard(listing) {
         <button
           type="button"
           class="btn-rr btn-rr-secondary btn-rr-sm listing-card__cta"
-          aria-label="View details for ${title}"
-          data-detail-id="${id}"
+          aria-label="View details for ${safeTitle}"
+          data-detail-id="${escHtml(id)}"
         >
           <span>View Details</span>
           <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -341,17 +359,17 @@ export function initListingSection() {
       }
       const statCountEl = qs('#statsListingCount');
       if (statCountEl) statCountEl.textContent = String(liveListings.length);
+      window.dispatchEvent(new CustomEvent('rr:listings-loaded', { detail: { listings: liveListings } }));
       return;
     }
 
     // Fallback when Supabase is unconfigured/offline
-    if (!gridEl.children.length) {
-      renderListings([], gridEl);
-    } else {
-      initSaveButtons(gridEl);
-      initCardClicks(gridEl);
-    }
+    if (typeof window !== 'undefined') window.__RR_LIVE_LISTINGS__ = [];
+    renderListings([], gridEl);
+    window.dispatchEvent(new CustomEvent('rr:listings-loaded', { detail: { listings: [] } }));
   }).catch(() => {
+    if (typeof window !== 'undefined') window.__RR_LIVE_LISTINGS__ = [];
     if (!gridEl.children.length) renderListings([], gridEl);
+    window.dispatchEvent(new CustomEvent('rr:listings-loaded', { detail: { listings: [] } }));
   });
 }

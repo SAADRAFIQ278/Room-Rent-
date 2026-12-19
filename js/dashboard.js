@@ -227,14 +227,17 @@ export function initThemeToggle() {
 
   let initial = 'light';
   try {
-    if (localStorage.getItem(THEME_KEY) === 'dark') initial = 'dark';
+    if ((localStorage.getItem(THEME_KEY) || localStorage.getItem('rr_theme_v1')) === 'dark') initial = 'dark';
   } catch { /* ignore */ }
   applyTheme(initial);
 
   btn?.addEventListener('click', () => {
     const isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const next = isCurrentlyDark ? 'light' : 'dark';
-    try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(THEME_KEY, next);
+      localStorage.setItem('rr_theme_v1', next);
+    } catch { /* ignore */ }
     applyTheme(next);
   });
 }

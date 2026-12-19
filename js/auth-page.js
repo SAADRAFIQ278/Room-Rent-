@@ -12,7 +12,7 @@ import {
   updateRecoveredPassword,
   refreshSupabaseAuthUser
 } from './auth.js';
-import { isSupabaseConfigured, loadSupabaseEnv } from './supabase-client.js';
+import { loadSupabaseEnv } from './supabase-client.js';
 import { initPublicTheme } from './theme.js';
 
 'use strict';
@@ -34,6 +34,8 @@ function getSafeNextUrl(role) {
   const params = new URLSearchParams(window.location.search);
   const next = params.get('next');
   if (next && /^[a-zA-Z0-9._-]+$/.test(next) && next !== 'auth.html') {
+    if (next === 'admin.html' && role !== 'admin') return getHomeRouteForRole(role);
+    if (next === 'seller.html' && role !== 'host' && role !== 'admin') return getHomeRouteForRole(role);
     return next;
   }
   return getHomeRouteForRole(role);
