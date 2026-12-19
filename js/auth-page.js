@@ -72,22 +72,29 @@ qsa('[data-switch-to]').forEach(btn => {
 
 function isRecoveryUrl() {
   const h = window.location.hash || '';
-  return h.includes('type=recovery') || h === '#recovery';
+  const s = window.location.search || '';
+  return h.includes('type=recovery') || h === '#recovery' || s.includes('type=recovery');
 }
 
+let recoveryActive = isRecoveryUrl();
+
 function handleHash() {
-  if (isRecoveryUrl()) showPanel('recovery');
+  if (isRecoveryUrl()) recoveryActive = true;
+  if (recoveryActive) showPanel('recovery');
   else if (window.location.hash === '#signup') showPanel('signup');
   else showPanel('login');
 }
 window.addEventListener('hashchange', handleHash);
-window.addEventListener('rr:passwordrecovery', () => showPanel('recovery'));
+window.addEventListener('rr:passwordrecovery', () => {
+  recoveryActive = true;
+  showPanel('recovery');
+});
 handleHash();
 
 (async () => {
   await loadSupabaseEnv();
   const synced = await refreshSupabaseAuthUser().catch(() => getUser());
-  if (synced && !isRecoveryUrl()) {
+  if (synced && !recoveryActive && !isRecoveryUrl()) {
     window.location.replace(getSafeNextUrl(synced.role));
   }
 })();

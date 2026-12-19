@@ -178,14 +178,6 @@
     <!-- ── MAIN CONTENT ────────────────────────────────────────── -->
     <div class="dash-main">
 
-      <!-- Live Supabase Banner -->
-      <div class="admin-demo-banner" id="adminDemoBanner" role="note">
-        <i class="bi bi-shield-check" aria-hidden="true"></i>
-        <span id="adminBannerText">
-          <strong>Supabase Admin Mode</strong> — Authenticated administrator session with Row Level Security.
-        </span>
-      </div>
-
       <!-- Sticky Topbar -->
       <header class="dash-topbar admin-topbar" role="banner">
         <button
@@ -234,9 +226,9 @@
         <section class="admin-section" id="sec-overview" data-admin-section="overview">
           <div class="admin-page-header">
             <div>
-              <p class="admin-eyebrow">Platform Summary · Demo Console</p>
+              <p class="admin-eyebrow">Platform Summary</p>
               <h2 class="admin-page-title">Moderation Overview</h2>
-              <p class="admin-page-sub">Live metrics across demo users, campus listings, approval queues, and safety reports.</p>
+              <p class="admin-page-sub">Live metrics across registered users, campus listings, approval queues, and safety reports.</p>
             </div>
             <div class="admin-header-actions">
               <button type="button" class="btn-rr btn-rr-primary btn-rr-sm" data-admin-jump="listings">
@@ -253,7 +245,7 @@
                 <span class="admin-kpi-icon admin-kpi-icon--green"><i class="bi bi-people" aria-hidden="true"></i></span>
               </div>
               <p class="stat-card__value" id="kpiTotalUsers">0</p>
-              <p class="admin-kpi-sub" id="kpiUsersSub">Students &amp; hosts (demo)</p>
+              <p class="admin-kpi-sub" id="kpiUsersSub">Students &amp; hosts</p>
             </button>
 
             <button type="button" class="stat-card admin-kpi-card" data-admin-jump="listings">
@@ -303,7 +295,7 @@
               <div class="admin-card__header">
                 <div>
                   <h3 class="admin-card__title">University Hubs Distribution</h3>
-                  <p class="admin-card__sub">Listings breakdown by campus region (demo data).</p>
+                  <p class="admin-card__sub">Listings breakdown by campus region.</p>
                 </div>
               </div>
               <div class="admin-card__body" id="overviewCityBreakdown"></div>
@@ -343,7 +335,7 @@
         <section class="admin-section" id="sec-users" data-admin-section="users" hidden>
           <div class="admin-page-header">
             <div>
-              <p class="admin-eyebrow">Directory · Demo Accounts</p>
+              <p class="admin-eyebrow">Directory · Registered Accounts</p>
               <h2 class="admin-page-title">User Management</h2>
               <p class="admin-page-sub">Search registered students and property hosts, inspect status, and moderate account access.</p>
             </div>
@@ -407,7 +399,7 @@
         <section class="admin-section" id="sec-listings" data-admin-section="listings" hidden>
           <div class="admin-page-header">
             <div>
-              <p class="admin-eyebrow">Inventory Moderation · Demo Listings</p>
+              <p class="admin-eyebrow">Inventory Moderation</p>
               <h2 class="admin-page-title">Room Management</h2>
               <p class="admin-page-sub">Inspect property photos, monthly rent, and host notes before approving or rejecting listings.</p>
             </div>
@@ -455,7 +447,7 @@
         <section class="admin-section" id="sec-reports" data-admin-section="reports" hidden>
           <div class="admin-page-header">
             <div>
-              <p class="admin-eyebrow">Trust &amp; Safety · Demo Complaints</p>
+              <p class="admin-eyebrow">Trust &amp; Safety</p>
               <h2 class="admin-page-title">Reports &amp; Complaints</h2>
               <p class="admin-page-sub">Review student complaints about misleading pricing, unverified photos, or safety rules.</p>
             </div>
@@ -496,7 +488,7 @@
         <section class="admin-section" id="sec-verification" data-admin-section="verification" hidden>
           <div class="admin-page-header">
             <div>
-              <p class="admin-eyebrow">Identity &amp; Campus Checks · Demo Queue</p>
+              <p class="admin-eyebrow">Identity &amp; Campus Checks</p>
               <h2 class="admin-page-title">Verification Requests</h2>
               <p class="admin-page-sub">Approve or decline student campus cards (.edu.pk) and property-owner ownership documents.</p>
             </div>
@@ -542,9 +534,9 @@
         <section class="admin-section" id="sec-settings" data-admin-section="settings" hidden>
           <div class="admin-page-header">
             <div>
-              <p class="admin-eyebrow">Preferences · Local Demo Storage</p>
+              <p class="admin-eyebrow">Preferences</p>
               <h2 class="admin-page-title">Admin Settings</h2>
-              <p class="admin-page-sub">Configure theme appearance, moderation workflow rules, and local demo dataset state.</p>
+              <p class="admin-page-sub">Configure theme appearance, moderation workflow rules, and live sync.</p>
             </div>
           </div>
 
@@ -577,7 +569,7 @@
             <div class="admin-card">
               <div class="admin-card__header">
                 <div>
-                  <h3 class="admin-card__title">Moderation Rules (Demo)</h3>
+                  <h3 class="admin-card__title">Moderation Rules</h3>
                   <p class="admin-card__sub">Local policy toggles persisted across browser refreshes.</p>
                 </div>
               </div>

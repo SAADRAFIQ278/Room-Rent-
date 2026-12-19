@@ -1,6 +1,6 @@
 /**
- * RoomRent — Admin Console Controller (Demo Data)
- * Frontend-only administration console stored in browser localStorage.
+ * RoomRent — Admin Console Controller
+ * Authenticated Supabase administrator console backed by PostgreSQL + RLS.
  */
 (function () {
   'use strict';
@@ -479,7 +479,7 @@
     var userListings = state.listings.filter(function (l) { return l.host === user.name; }).length;
     var userVerifications = state.verifications.filter(function (v) { return v.userId === user.id; }).length;
 
-    if (title) title.textContent = 'User Profile — Demo Record';
+    if (title) title.textContent = 'User Profile';
     body.innerHTML =
       '<div class="admin-detail-head">' +
         '<div class="admin-detail-avatar">' + esc(initials(user.name)) + '</div>' +
@@ -494,7 +494,7 @@
         '<div class="admin-detail-item"><span class="admin-detail-item__label">Verification</span><span class="admin-detail-item__val">' + esc(user.verified.toUpperCase()) + '</span></div>' +
         '<div class="admin-detail-item"><span class="admin-detail-item__label">Account Status</span><span class="admin-detail-item__val">' + esc(user.status.toUpperCase()) + '</span></div>' +
         '<div class="admin-detail-item"><span class="admin-detail-item__label">Joined</span><span class="admin-detail-item__val">' + esc(user.joined) + '</span></div>' +
-        '<div class="admin-detail-item"><span class="admin-detail-item__label">Demo Activity</span><span class="admin-detail-item__val">' + userListings + ' listings · ' + userVerifications + ' verifications</span></div>' +
+        '<div class="admin-detail-item"><span class="admin-detail-item__label">Activity</span><span class="admin-detail-item__val">' + userListings + ' listings · ' + userVerifications + ' verifications</span></div>' +
       '</div>' +
       '<div class="d-flex gap-2 flex-wrap">' +
         (user.verified !== 'verified' ? '<button type="button" class="btn-rr btn-rr-primary btn-rr-sm" data-modal-user="verify" data-id="' + esc(user.id) + '">Mark Verified</button>' : '') +
@@ -710,7 +710,7 @@
     saveState();
     renderAll();
     showToast(
-      action === 'approve' ? 'Listing approved and published (demo).' : 'Listing rejected and hidden (demo).',
+      action === 'approve' ? 'Listing approved and published.' : 'Listing rejected and hidden.',
       action === 'approve' ? 'success' : 'info'
     );
   }
@@ -756,7 +756,7 @@
     }
     saveState();
     renderAll();
-    showToast(toastMsg + ' (demo).', toastType);
+    showToast(toastMsg + '.', toastType);
   }
 
   function handleReportAction(action, rid) {
@@ -786,7 +786,7 @@
     saveState();
     renderAll();
     showToast(
-      'Report #' + rep.id + ' marked as ' + action + ' (demo).',
+      'Report #' + rep.id + ' marked as ' + action + '.',
       action === 'resolved' ? 'success' : 'info'
     );
   }
@@ -881,7 +881,7 @@
         saveState();
         renderAll();
         showToast(
-          vAct === 'approved' ? 'Verification approved for ' + ver.applicant + ' (demo).' : 'Verification rejected for ' + ver.applicant + ' (demo).',
+          vAct === 'approved' ? 'Verification approved for ' + ver.applicant + '.' : 'Verification rejected for ' + ver.applicant + '.',
           vAct === 'approved' ? 'success' : 'info'
         );
       }
@@ -939,17 +939,17 @@
     qs('#settingManualApproval')?.addEventListener('change', function (e) {
       state.settings.manualApproval = e.target.checked;
       saveState();
-      showToast('Moderation setting saved (demo)');
+      showToast('Moderation setting saved.');
     });
     qs('#settingAutoHighlightReports')?.addEventListener('change', function (e) {
       state.settings.autoHighlightReports = e.target.checked;
       saveState();
-      showToast('Report preference saved (demo)');
+      showToast('Report preference saved.');
     });
     qs('#settingRequireCampusId')?.addEventListener('change', function (e) {
       state.settings.requireCampusId = e.target.checked;
       saveState();
-      showToast('Verification policy saved (demo)');
+      showToast('Verification policy saved.');
     });
 
     // Refresh live records from Supabase
@@ -1125,10 +1125,6 @@
       if (qs('#adminProfileAvatar')) qs('#adminProfileAvatar').textContent = initials(profile.full_name);
       if (qs('#adminProfileName')) qs('#adminProfileName').textContent = profile.full_name;
       if (qs('#adminProfileRole')) qs('#adminProfileRole').textContent = 'Verified Supabase Admin';
-      if (qs('#adminBannerText')) {
-        qs('#adminBannerText').innerHTML = '<strong>Connected to Supabase Admin Mode</strong> — Moderation actions save directly to PostgreSQL via Row Level Security.';
-      }
-      if (qs('#adminResetDemoBtn')) qs('#adminResetDemoBtn').hidden = true;
       if (qs('#adminSignOutBtn')) qs('#adminSignOutBtn').hidden = false;
     }
 
