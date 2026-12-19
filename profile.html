@@ -186,8 +186,6 @@
                   <option value="admin">Administrator</option>
                 </select>
               </div>
-                </select>
-              </div>
 
             </div>
 
@@ -201,6 +199,55 @@
             </div>
           </form>
 
+        </div>
+
+        <!-- Campus / Host Verification Request Card -->
+        <div class="dash-card" style="max-width: 800px; margin-bottom: var(--space-8);" id="verificationCard">
+          <div class="dash-card__header">
+            <h3 class="dash-card__heading">
+              <i class="bi bi-patch-check" style="color:var(--clr-primary);margin-right:var(--space-2)" aria-hidden="true"></i>
+              Identity &amp; Campus Verification
+            </h3>
+            <span class="badge bg-light text-dark border" id="verifyStatusBadge">Unverified</span>
+          </div>
+          <div style="padding: var(--space-6);">
+            <p class="text-muted small mb-4">Submit your student ID (`.edu.pk`) or property ownership reference for administrator review.</p>
+            <div id="verifyFeedback" class="alert py-2 px-3 small mb-3" hidden></div>
+            <form id="verificationForm" novalidate>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="verifyType" class="profile-label mb-1">Verification Type</label>
+                  <select id="verifyType" class="input-rr w-100">
+                    <option value="student">Student Verification (.edu.pk / Campus ID)</option>
+                    <option value="owner">Property Owner / Landlord Verification</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="verifyInstitution" class="profile-label mb-1">University or Property Area</label>
+                  <input type="text" id="verifyInstitution" class="input-rr w-100" placeholder="e.g. NUST H-12, Islamabad" required />
+                </div>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="verifyDocRef" class="profile-label mb-1">ID / Document Reference</label>
+                  <input type="text" id="verifyDocRef" class="input-rr w-100" placeholder="e.g. Student Card #NUST-26-104" required />
+                </div>
+                <div class="col-md-6">
+                  <label for="verifyDocFile" class="profile-label mb-1">Upload ID or Document <span class="profile-label-optional">(Optional · JPG/PNG/PDF)</span></label>
+                  <input type="file" id="verifyDocFile" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="verifyNotes" class="profile-label mb-1">Notes for Moderator</label>
+                <textarea id="verifyNotes" class="input-rr w-100" rows="2" placeholder="Optional context regarding your student enrollment or property ownership..."></textarea>
+              </div>
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn-rr btn-rr-primary" id="btnSubmitVerify">
+                  <i class="bi bi-send" aria-hidden="true"></i> Submit Verification Request
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
 
       </main>

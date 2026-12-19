@@ -34,14 +34,12 @@ function lsWrite(ids) {
 }
 
 function getKnownListings() {
-  return (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__) && window.__RR_LIVE_LISTINGS__.length)
+  return (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__))
     ? window.__RR_LIVE_LISTINGS__
-    : DEMO_LISTINGS;
+    : [];
 }
 
-let savedIds = new Set(lsRead().filter(id =>
-  DEMO_LISTINGS.some(l => l.id === id) || isUuid(id)
-));
+let savedIds = new Set(lsRead().filter(id => isUuid(id)));
 
 export function getSavedIds() { return new Set(savedIds); }
 

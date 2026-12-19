@@ -1,7 +1,6 @@
 /**
- * RoomRent — Phase 2 Supabase Data Service
- * Provides database queries and mutations over Supabase (with RLS)
- * while allowing existing demo fallback when unconfigured or offline.
+ * RoomRent — Supabase Live Data & Storage Service
+ * Handles real queries, mutations, and file uploads over Supabase + RLS.
  */
 
 import { getSupabaseClient, isSupabaseConfigured, loadSupabaseEnv } from './supabase-client.js';
@@ -18,6 +17,7 @@ function normalizeListingRow(row) {
   const primaryImg = imgs[0]?.url || (typeof imgs[0] === 'string' ? imgs[0] : 'images/listings/room-1.jpg');
   const typeMap = {
     room: 'Private Room',
+    'shared-room': 'Shared Room',
     studio: 'Private Studio',
     apartment: 'Shared Flat',
     hostel: 'Hostel Interior'
@@ -72,7 +72,7 @@ export async function fetchApprovedListingsFromSupabase() {
       .eq('status', 'approved')
       .order('created_at', { ascending: false });
 
-    if (error || !Array.isArray(data) || data.length === 0) return null;
+    if (error || !Array.isArray(data)) return null;
     return data.map(normalizeListingRow).filter(Boolean);
   } catch {
     return null;
@@ -98,10 +98,10 @@ export async function fetchMyProfileFromSupabase() {
 
 export async function updateMyProfileInSupabase(updates) {
   const supabase = await getSupabaseClient();
-  if (!supabase) return { ok: false, skipped: true };
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
   const { data: sessionData } = await supabase.auth.getSession();
   const user = sessionData?.session?.user;
-  if (!user) return { ok: false, skipped: true };
+  if (!user) return { ok: false, error: 'Please sign in first.' };
 
   // Never send role, verification_status, or account_status from client profile form
   const payload = {
@@ -169,7 +169,7 @@ export async function submitInquiryToSupabase(inquiry) {
   if (!supabase) return { ok: false, skipped: true };
   const { data: sessionData } = await supabase.auth.getSession();
   const user = sessionData?.session?.user;
-  if (!user) return { ok: false, skipped: true };
+  if (!user) return { ok: false, error: 'Please sign in to send an inquiry to this host.' };
 
   const { data, error } = await supabase
     .from('inquiries')
@@ -199,7 +199,7 @@ export async function fetchStudentInquiriesFromSupabase() {
 
   const { data, error } = await supabase
     .from('inquiries')
-    .select('id, listing_id, sender_name, message, status, created_at, move_in_date, room_listings(title, city, rent_pkr)')
+    .select('id, listing_id, sender_name, message, status, created_at, move_in_date, room_listings(title, city, rent_pkr, images)')
     .eq('student_id', user.id)
     .order('created_at', { ascending: false });
 
@@ -234,24 +234,75 @@ export async function fetchHostDashboardDataFromSupabase() {
   };
 }
 
-export async function submitListingToSupabase(payload) {
+export async function uploadListingPhotosToSupabase(files, title) {
+  const list = Array.from(files || []).slice(0, 5);
+  if (!list.length) return { ok: true, images: [] };
+
   const supabase = await getSupabaseClient();
-  if (!supabase) return { ok: false, skipped: true };
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
   const { data: sessionData } = await supabase.auth.getSession();
   const user = sessionData?.session?.user;
-  if (!user) return { ok: false, skipped: true };
+  if (!user) return { ok: false, error: 'Please sign in first.' };
+
+  const uploaded = [];
+  for (const file of list) {
+    if (file.size > 5 * 1024 * 1024) {
+      return { ok: false, error: `"${file.name}" exceeds the 5 MB image limit.` };
+    }
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const safeSlug = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 40);
+    const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeSlug}.${ext}`;
+
+    const { error } = await supabase.storage
+      .from('listing-photos')
+      .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+    if (error) {
+      return {
+        ok: false,
+        error: `Photo upload failed (${error.message}). Make sure migration 003_storage_buckets_and_policies.sql was run in Supabase SQL Editor.`
+      };
+    }
+
+    const { data: urlData } = supabase.storage.from('listing-photos').getPublicUrl(filePath);
+    if (urlData?.publicUrl) {
+      uploaded.push({ url: urlData.publicUrl, alt: title || 'Room photo' });
+    }
+  }
+
+  return { ok: true, images: uploaded };
+}
+
+export async function submitListingToSupabase(payload) {
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (!user) return { ok: false, error: 'Please sign in first.' };
+
+  let images = [];
+  if (payload.files && payload.files.length > 0) {
+    const up = await uploadListingPhotosToSupabase(payload.files, payload.title);
+    if (!up.ok) return up;
+    images = up.images;
+  }
+
+  // Fallback to clean mapped type if constraint hasn't been migrated for shared-room yet
+  const rawType = payload.propertyType || 'room';
+  const dbType = rawType === 'shared-room' ? 'room' : rawType;
 
   const { data, error } = await supabase
     .from('room_listings')
     .insert({
       host_id: user.id,
       title: payload.title,
-      description: payload.description || `${payload.title} in ${payload.neighbourhood || payload.city}.`,
+      description: payload.description || `${payload.title} in ${payload.neighbourhood || payload.cityLabel}.`,
       city: payload.cityLabel,
       neighbourhood: payload.neighbourhood || 'Campus District',
-      property_type: payload.propertyType || 'room',
+      campus_distance: payload.campusDistance || 'Near Campus',
+      property_type: dbType,
       rent_pkr: Number(payload.rentPKR || 10000),
-      images: [{ url: payload.imageUrl || 'images/listings/room-4.jpg', alt: payload.title }],
+      images,
       status: 'pending'
     })
     .select()
@@ -259,4 +310,98 @@ export async function submitListingToSupabase(payload) {
 
   if (error) return { ok: false, error: error.message };
   return { ok: true, listing: normalizeListingRow(data) };
+}
+
+export async function toggleHostListingAvailability(listingId, isAvailable) {
+  if (!isUuid(listingId)) return { ok: false, error: 'Invalid listing ID.' };
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
+
+  const { error } = await supabase
+    .from('room_listings')
+    .update({ is_available: Boolean(isAvailable) })
+    .eq('id', listingId);
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+export async function submitReportToSupabase({ listingId, category, details }) {
+  if (!isUuid(listingId)) return { ok: false, error: 'Reports require a live database listing.' };
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (!user) return { ok: false, error: 'Please sign in first to report a listing.' };
+
+  const { error } = await supabase
+    .from('reports')
+    .insert({
+      listing_id: listingId,
+      reporter_id: user.id,
+      category,
+      details,
+      status: 'pending'
+    });
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
+export async function fetchMyVerificationRequestsFromSupabase() {
+  const supabase = await getSupabaseClient();
+  if (!supabase) return [];
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from('verification_requests')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+export async function submitVerificationRequestToSupabase({ applicantType, institutionOrCity, documentRef, notes, file }) {
+  const supabase = await getSupabaseClient();
+  if (!supabase) return { ok: false, error: 'Supabase not configured.' };
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (!user) return { ok: false, error: 'Please sign in first.' };
+
+  let documentUrl = null;
+  if (file) {
+    if (file.size > 5 * 1024 * 1024) {
+      return { ok: false, error: 'Document file exceeds 5 MB limit.' };
+    }
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 50);
+    const path = `${user.id}/${Date.now()}-${safeName}`;
+    const { error: upErr } = await supabase.storage
+      .from('verification-docs')
+      .upload(path, file, { cacheControl: '3600', upsert: false });
+    if (upErr) {
+      return { ok: false, error: `Document upload failed (${upErr.message}).` };
+    }
+    documentUrl = path;
+  }
+
+  const { data, error } = await supabase
+    .from('verification_requests')
+    .insert({
+      user_id: user.id,
+      applicant_type: applicantType === 'owner' ? 'owner' : 'student',
+      institution_or_city: institutionOrCity,
+      document_ref: documentRef,
+      document_url: documentUrl,
+      notes: notes || null,
+      status: 'pending'
+    })
+    .select()
+    .maybeSingle();
+
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, request: data };
 }

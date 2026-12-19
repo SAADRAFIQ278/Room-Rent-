@@ -12,7 +12,7 @@ import { DEMO_LISTINGS, formatPKR, getListingRent, FALLBACK_IMAGE_DATA_URI } fro
 import { isSaved, toggleSaved } from './saved-rooms.js';
 import { getUser } from './auth.js';
 import { animateModalOpen, animateModalClose } from './animations.js';
-import { submitInquiryToSupabase } from './supabase-data.js';
+import { submitInquiryToSupabase, submitReportToSupabase } from './supabase-data.js';
 
 const INQUIRIES_LS_KEY = 'rr_inquiries_v1';
 
@@ -280,6 +280,30 @@ function buildModalContent(listing) {
           <span>Save to Shortlist</span>
         </button>
       </div>
+
+      <div class="mt-3 pt-2 border-top d-flex flex-column gap-2">
+        <button type="button" class="btn-rr btn-rr-ghost btn-rr-sm align-self-start px-2" id="rdReportToggle" aria-expanded="false">
+          <i class="bi bi-flag" aria-hidden="true"></i> Report this listing
+        </button>
+        <form id="rdReportForm" class="rd-inquiry-box mb-0" hidden novalidate>
+          <h4 class="rd-inquiry-box__title"><i class="bi bi-flag" aria-hidden="true"></i> Report Issue to Moderator</h4>
+          <div class="mb-2">
+            <label for="rdReportCategory" class="rd-inquiry-label">Reason</label>
+            <select id="rdReportCategory" class="rd-inquiry-input">
+              <option value="Inaccurate Listing Info">Inaccurate Listing Info</option>
+              <option value="Misleading Photos">Misleading Photos</option>
+              <option value="Advance Deposit Dispute">Advance Deposit Dispute</option>
+              <option value="Safety Concern">Safety Concern</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label for="rdReportDetails" class="rd-inquiry-label">Details</label>
+            <textarea id="rdReportDetails" class="rd-inquiry-input rd-inquiry-textarea" rows="2" placeholder="Describe the issue clearly..." required></textarea>
+          </div>
+          <div class="rd-inquiry-status" id="rdReportStatus" role="status" hidden></div>
+          <button type="submit" class="btn-rr btn-rr-secondary btn-rr-sm mt-2" id="rdReportSubmitBtn">Submit Report</button>
+        </form>
+      </div>
     </div>
   `;
 }
@@ -297,10 +321,10 @@ let lastFocusedEl = null;
    Open modal
 ---------------------------------------------------------------- */
 export function openDetail(id) {
-  const source = (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__) && window.__RR_LIVE_LISTINGS__.length)
+  const source = (typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__))
     ? window.__RR_LIVE_LISTINGS__
-    : DEMO_LISTINGS;
-  const listing = source.find(l => l.id === id);
+    : [];
+  const listing = source.find(l => l.id === id) || DEMO_LISTINGS.find(l => l.id === id);
   if (!listing) {
     console.warn('RoomRent: listing not found:', id);
     return;
@@ -492,6 +516,51 @@ export function openDetail(id) {
       syncSaveState();
     });
   }
+
+  // Report listing toggle & submission
+  const reportToggle = qs('#rdReportToggle');
+  const reportForm = qs('#rdReportForm');
+  const reportStatus = qs('#rdReportStatus');
+  const reportSubmit = qs('#rdReportSubmitBtn');
+
+  reportToggle?.addEventListener('click', () => {
+    if (!reportForm) return;
+    const willOpen = reportForm.hidden;
+    reportForm.hidden = !willOpen;
+    reportToggle.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  reportForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (reportStatus) reportStatus.hidden = true;
+    const category = qs('#rdReportCategory')?.value || 'Inaccurate Listing Info';
+    const details = qs('#rdReportDetails')?.value.trim() || '';
+    if (details.length < 10) {
+      if (reportStatus) {
+        reportStatus.className = 'rd-inquiry-status rd-inquiry-status--error';
+        reportStatus.textContent = 'Please provide at least 10 characters explaining the issue.';
+        reportStatus.hidden = false;
+      }
+      return;
+    }
+    if (reportSubmit) reportSubmit.disabled = true;
+    const res = await submitReportToSupabase({ listingId: listing.id, category, details });
+    if (reportSubmit) reportSubmit.disabled = false;
+    if (!res.ok) {
+      if (reportStatus) {
+        reportStatus.className = 'rd-inquiry-status rd-inquiry-status--error';
+        reportStatus.textContent = res.error || 'Could not submit report.';
+        reportStatus.hidden = false;
+      }
+      return;
+    }
+    if (reportStatus) {
+      reportStatus.className = 'rd-inquiry-status rd-inquiry-status--success';
+      reportStatus.textContent = 'Report submitted to RoomRent moderators. Thank you.';
+      reportStatus.hidden = false;
+    }
+    reportForm.reset();
+  });
 
   // GSAP animation entrance
   modal.classList.add('is-open');

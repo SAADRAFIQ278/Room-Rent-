@@ -154,16 +154,16 @@
         <!-- Stats row -->
         <div class="dash-stats-row">
           <div class="stat-card stat-card--accented">
-            <p class="stat-card__label">Active Accommodations</p>
-            <p class="stat-card__value" id="statActiveListings">2</p>
+            <p class="stat-card__label">My Accommodations</p>
+            <p class="stat-card__value" id="statActiveListings">0</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Student Inquiries</p>
-            <p class="stat-card__value" id="statInquiriesCount">3</p>
+            <p class="stat-card__value" id="statInquiriesCount">0</p>
           </div>
           <div class="stat-card">
             <p class="stat-card__label">Monthly Rent Potential</p>
-            <p class="stat-card__value" style="font-family:var(--font-mono);font-size:1.45rem;color:var(--clr-accent);">Rs. 26,500</p>
+            <p class="stat-card__value" id="statRentPotential" style="font-family:var(--font-mono);font-size:1.45rem;color:var(--clr-accent);">Rs. 0</p>
           </div>
         </div>
 
@@ -190,7 +190,7 @@
               <i class="bi bi-chat-left-text" style="color:var(--clr-primary);margin-right:var(--space-2)" aria-hidden="true"></i>
               Incoming Student Inquiries
             </h3>
-            <span class="badge bg-light text-dark border">3 Active Conversations</span>
+            <span class="badge bg-light text-dark border" id="sellerInquiriesBadge">0 Conversations</span>
           </div>
           <div id="sellerInquiriesList">
             <!-- Inquiries rendered by js/seller-dashboard.js -->
@@ -221,6 +221,7 @@
         <button type="button" class="btn-close" id="newListingClose" aria-label="Close"></button>
       </div>
       <form id="newListingForm" novalidate>
+        <div class="alert alert-danger py-2 px-3 small" id="listingSubmitError" role="alert" hidden></div>
         <div class="mb-3">
           <label for="listingTitle" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Listing Title</label>
           <input type="text" id="listingTitle" class="input-rr w-100" placeholder="e.g. Sunny Balcony Room near NUST Gate 4" required />
@@ -247,14 +248,23 @@
           </div>
         </div>
         <div class="row g-3 mb-3">
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label for="listingRent" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Monthly Rent (PKR)</label>
             <input type="number" id="listingRent" class="input-rr w-100" placeholder="e.g. 15000" min="2000" step="500" required />
           </div>
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label for="listingNeighbourhood" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Neighbourhood</label>
             <input type="text" id="listingNeighbourhood" class="input-rr w-100" placeholder="e.g. DHA Phase 5" required />
           </div>
+          <div class="col-md-4">
+            <label for="listingCampusDistance" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Campus Proximity</label>
+            <input type="text" id="listingCampusDistance" class="input-rr w-100" placeholder="e.g. 5 min to NUST" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="listingPhotos" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Room Photos <span class="text-muted fw-normal">(Up to 5 images · JPG/PNG/WebP, max 5 MB each)</span></label>
+          <input type="file" id="listingPhotos" class="form-control" accept="image/jpeg,image/png,image/webp" multiple />
+          <div id="listingPhotoPreview" class="d-flex gap-2 flex-wrap mt-2"></div>
         </div>
         <div class="mb-4">
           <label for="listingDescription" class="form-label" style="font-weight:600;font-size:var(--text-sm);">Description &amp; Amenities</label>
@@ -262,7 +272,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:var(--space-3);">
           <button type="button" class="btn-rr btn-rr-ghost" id="newListingCancel">Cancel</button>
-          <button type="submit" class="btn-rr btn-rr-primary">Publish Accommodation</button>
+          <button type="submit" class="btn-rr btn-rr-primary" id="newListingSubmitBtn">Publish Accommodation</button>
         </div>
       </form>
     </div>

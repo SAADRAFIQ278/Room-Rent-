@@ -145,68 +145,25 @@ function initBuyerContent() {
     }
   }
 
-  // Direct Host Inquiries (from localStorage rr_inquiries_v1 + illustrative sample)
+  // Direct Host Inquiries (Supabase live inquiries)
   const statInquiries = qs('#statInquiries');
   const inquiriesList = qs('#buyerInquiriesList');
-  let storedInquiries = [];
-  try {
-    const raw = JSON.parse(localStorage.getItem('rr_inquiries_v1') || '[]');
-    if (Array.isArray(raw)) storedInquiries = raw;
-  } catch { /* ignore */ }
-
-  if (statInquiries) {
-    statInquiries.textContent = String(storedInquiries.length > 0 ? storedInquiries.length : 1);
-  }
-
-  if (inquiriesList && storedInquiries.length > 0) {
-    inquiriesList.innerHTML = storedInquiries.map(inq => {
-      const listing = DEMO_LISTINGS.find(l => l.id === inq.listingId);
-      const imgUrl = listing?.imageUrl || FALLBACK_IMAGE_DATA_URI;
-      const rent = formatPKR(inq.rentPKR || getListingRent(listing));
-      return `
-        <div class="saved-mini-item">
-          <img src="${imgUrl}" alt="${inq.listingTitle || 'Listing'}" class="saved-mini-item__img" loading="lazy" />
-          <div class="saved-mini-item__body">
-            <h4 class="saved-mini-item__title">${inq.listingTitle || 'Room Inquiry'}</h4>
-            <p class="saved-mini-item__meta"><span class="badge bg-success-subtle text-success">Inquiry Sent</span> · ${inq.cityLabel || ''}</p>
-            <p class="saved-mini-item__quote">"${inq.message || ''}"</p>
-          </div>
-          <div class="saved-mini-item__price">
-            <span class="price-rr price-rr--sm">
-              <span class="price-rr__prefix">Rs.</span>
-              <span class="price-rr__amount">${rent}</span>
-              <span class="price-rr__period">/mo</span>
-            </span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  // GSAP subtle entrance for dashboard cards
-  if (typeof window !== 'undefined' && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.gsap.fromTo('.stat-card',
-      { opacity: 0, y: 16 },
-      { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' }
-    );
-    window.gsap.fromTo('.dash-card',
-      { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power3.out', delay: 0.15 }
-    );
-  }
+  if (statInquiries) statInquiries.textContent = '0';
 
   // Sync inquiries from Supabase when signed in via Supabase Auth
   fetchStudentInquiriesFromSupabase().then((remoteInqs) => {
-    if (!Array.isArray(remoteInqs) || remoteInqs.length === 0) return;
+    if (!Array.isArray(remoteInqs)) return;
     if (statInquiries) statInquiries.textContent = String(remoteInqs.length);
-    if (!inquiriesList) return;
+    if (!inquiriesList || remoteInqs.length === 0) return;
     inquiriesList.innerHTML = remoteInqs.map(inq => {
       const title = inq.room_listings?.title || 'Room Inquiry';
       const city = inq.room_listings?.city || '';
       const rent = formatPKR(inq.room_listings?.rent_pkr || 15000);
+      const imgs = Array.isArray(inq.room_listings?.images) ? inq.room_listings.images : [];
+      const thumb = imgs[0]?.url || (typeof imgs[0] === 'string' ? imgs[0] : FALLBACK_IMAGE_DATA_URI);
       return `
         <div class="saved-mini-item">
-          <img src="${FALLBACK_IMAGE_DATA_URI}" alt="${title}" class="saved-mini-item__img" loading="lazy" />
+          <img src="${thumb}" alt="${title}" class="saved-mini-item__img" loading="lazy" />
           <div class="saved-mini-item__body">
             <h4 class="saved-mini-item__title">${title}</h4>
             <p class="saved-mini-item__meta"><span class="badge bg-success-subtle text-success">${inq.status || 'sent'}</span> · ${city}</p>
@@ -223,6 +180,18 @@ function initBuyerContent() {
       `;
     }).join('');
   }).catch(() => {});
+
+  // GSAP subtle entrance for dashboard cards
+  if (typeof window !== 'undefined' && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.gsap.fromTo('.stat-card',
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' }
+    );
+    window.gsap.fromTo('.dash-card',
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }
+    );
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

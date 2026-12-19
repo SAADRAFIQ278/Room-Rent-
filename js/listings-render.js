@@ -217,7 +217,20 @@ export function renderListings(listings, gridEl, animOptions = {}) {
   gridEl.innerHTML = '';
 
   if (!listings || listings.length === 0) {
-    gridEl.innerHTML = `
+    const isLiveDb = typeof window !== 'undefined' && Array.isArray(window.__RR_LIVE_LISTINGS__) && window.__RR_LIVE_LISTINGS__.length === 0;
+    gridEl.innerHTML = isLiveDb
+      ? `
+      <div class="listing-empty-state" role="status">
+        <div class="listing-empty-state__icon-wrap">
+          <i class="bi bi-houses" aria-hidden="true"></i>
+        </div>
+        <h3 class="listing-empty-state__title">No approved accommodations published yet</h3>
+        <p class="listing-empty-state__hint">Property owners can submit student rooms from the Host Dashboard, and approved listings appear here automatically.</p>
+        <a href="auth.html#signup" class="btn-rr btn-rr-primary btn-rr-sm">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i> List a Property
+        </a>
+      </div>`
+      : `
       <div class="listing-empty-state" role="status">
         <div class="listing-empty-state__icon-wrap">
           <i class="bi bi-funnel" aria-hidden="true"></i>
@@ -228,7 +241,7 @@ export function renderListings(listings, gridEl, animOptions = {}) {
           <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset Filters
         </button>
       </div>`;
-    
+
     gridEl.querySelector('#emptyResetFilters')?.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('rr:reset-filters'));
     });
@@ -314,21 +327,31 @@ export function initListingSection() {
   if (chipsEl && !chipsEl.children.length) buildFilterChips(chipsEl);
 
   const gridEl = qs('#listingGrid');
-  if (gridEl) {
+  if (!gridEl) return;
+
+  fetchApprovedListingsFromSupabase().then((liveListings) => {
+    if (Array.isArray(liveListings)) {
+      if (typeof window !== 'undefined') window.__RR_LIVE_LISTINGS__ = liveListings;
+      renderListings(liveListings, gridEl, { animate: liveListings.length > 0 });
+      const countEl = qs('#resultsCount');
+      if (countEl) {
+        countEl.textContent = liveListings.length === 0
+          ? '0 rooms available'
+          : `${liveListings.length} room${liveListings.length !== 1 ? 's' : ''} available`;
+      }
+      const statCountEl = qs('#statsListingCount');
+      if (statCountEl) statCountEl.textContent = String(liveListings.length);
+      return;
+    }
+
+    // Fallback when Supabase is unconfigured/offline
     if (!gridEl.children.length) {
-      renderListings(DEMO_LISTINGS, gridEl);
+      renderListings([], gridEl);
     } else {
       initSaveButtons(gridEl);
       initCardClicks(gridEl);
     }
-
-    fetchApprovedListingsFromSupabase().then((liveListings) => {
-      if (!Array.isArray(liveListings) || liveListings.length === 0) return;
-      const combined = [...liveListings, ...DEMO_LISTINGS];
-      if (typeof window !== 'undefined') window.__RR_LIVE_LISTINGS__ = combined;
-      renderListings(combined, gridEl, { animate: false });
-      const countEl = qs('#resultsCount');
-      if (countEl) countEl.textContent = `${combined.length} rooms available`;
-    }).catch(() => {});
-  }
+  }).catch(() => {
+    if (!gridEl.children.length) renderListings([], gridEl);
+  });
 }
