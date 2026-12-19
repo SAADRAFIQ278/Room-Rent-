@@ -179,10 +179,13 @@
               </div>
 
               <div class="profile-field">
-                <label for="profRole" class="profile-label">Primary Role Context</label>
-                <select id="profRole" class="input-rr">
+                <label for="profRole" class="profile-label">Account Role <span class="profile-label-optional">(Database-verified)</span></label>
+                <select id="profRole" class="input-rr" disabled aria-readonly="true">
                   <option value="buyer">Student Seeking Housing</option>
                   <option value="seller">Host / Landlord</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </div>
                 </select>
               </div>
 

@@ -1,19 +1,17 @@
 /**
- * RoomRent — Auth Page Controller
- * Phase 8 · Handles auth.html interactions only.
- *
- * Responsibilities:
- *   - Tab switching (Sign In / Create Account)
- *   - URL hash routing (#signup opens signup panel on load)
- *   - Login form validation + submission
- *   - Signup form validation + password requirements
- *   - Show/hide password toggles
- *   - Forgot password placeholder
- *   - Success animation + redirect
- *   - Redirect already-logged-in users
+ * RoomRent — Auth Page Controller (Real Supabase Authentication)
  */
 
-import { getUser, demoLogin, demoSignup, demoResetPassword, refreshSupabaseAuthUser } from './auth.js';
+import {
+  getUser,
+  getHomeRouteForRole,
+  loginWithEmail,
+  signupWithEmail,
+  resendSignupConfirmation,
+  requestPasswordReset,
+  updateRecoveredPassword,
+  refreshSupabaseAuthUser
+} from './auth.js';
 import { isSupabaseConfigured, loadSupabaseEnv } from './supabase-client.js';
 import { initPublicTheme } from './theme.js';
 
@@ -21,139 +19,122 @@ import { initPublicTheme } from './theme.js';
 
 window.__RR_AUTH_READY = true;
 
-const qs  = (sel, root = document) => root.querySelector(sel);
+const qs = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-function getDashboardUrl(role) {
-  if (role === 'admin') return 'admin.html';
-  if (role === 'host') return 'seller.html';
-  try {
-    const mode = JSON.parse(localStorage.getItem('rr_mode_v1') || '"buyer"');
-    return mode === 'seller' ? 'seller.html' : 'dashboard.html';
-  } catch {
-    return 'dashboard.html';
-  }
-}
-
-/* ----------------------------------------------------------------
-   Redirect if already logged in (also validate Supabase session)
----------------------------------------------------------------- */
-(async () => {
-  await loadSupabaseEnv();
-  const noticeEl = qs('#authModeNotice');
-  if (noticeEl && isSupabaseConfigured()) {
-    noticeEl.innerHTML = `
-      <i class="bi bi-shield-check" aria-hidden="true"></i>
-      <div>
-        <strong>Connected to Supabase Auth.</strong>
-        Sign in or create a Student / Property Owner account backed by Supabase, or test local demo login with <strong>demo@roomrent.pk</strong>.
-      </div>
-    `;
-  }
-
-  const synced = await refreshSupabaseAuthUser().catch(() => getUser());
-  if (synced) {
-    window.location.replace(getDashboardUrl(synced.role));
-  }
-})();
-
-// GSAP Card entrance + Public Theme Toggle
-document.addEventListener('DOMContentLoaded', () => {
-  initPublicTheme();
-  if (typeof window !== 'undefined' && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.gsap.fromTo('#authCard',
-      { opacity: 0, y: 24, scale: 0.98 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' }
-    );
-  }
-});
-
-/* ----------------------------------------------------------------
-   Tab switcher
----------------------------------------------------------------- */
-const TAB_LOGIN     = qs('#tabLogin');
-const TAB_SIGNUP    = qs('#tabSignup');
-const PANEL_LOGIN   = qs('#panelLogin');
-const PANEL_SIGNUP  = qs('#panelSignup');
-const PANEL_FORGOT  = qs('#panelForgot');
+const TAB_LOGIN = qs('#tabLogin');
+const TAB_SIGNUP = qs('#tabSignup');
+const PANEL_LOGIN = qs('#panelLogin');
+const PANEL_SIGNUP = qs('#panelSignup');
+const PANEL_FORGOT = qs('#panelForgot');
+const PANEL_RECOVERY = qs('#panelRecovery');
 const PANEL_SUCCESS = qs('#panelSuccess');
 
+function getSafeNextUrl(role) {
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get('next');
+  if (next && /^[a-zA-Z0-9._-]+$/.test(next) && next !== 'auth.html') {
+    return next;
+  }
+  return getHomeRouteForRole(role);
+}
+
 function showPanel(which) {
-  const isLogin  = which === 'login';
+  const isLogin = which === 'login';
   const isSignup = which === 'signup';
   const isForgot = which === 'forgot';
+  const isRecovery = which === 'recovery';
 
-  TAB_LOGIN.classList.toggle('is-active', isLogin);
-  TAB_SIGNUP.classList.toggle('is-active', isSignup);
-  TAB_LOGIN.setAttribute('aria-selected',  String(isLogin));
-  TAB_SIGNUP.setAttribute('aria-selected', String(isSignup));
+  TAB_LOGIN?.classList.toggle('is-active', isLogin);
+  TAB_SIGNUP?.classList.toggle('is-active', isSignup);
+  TAB_LOGIN?.setAttribute('aria-selected', String(isLogin));
+  TAB_SIGNUP?.setAttribute('aria-selected', String(isSignup));
 
-  PANEL_LOGIN.hidden   = !isLogin;
-  PANEL_SIGNUP.hidden  = !isSignup;
+  if (PANEL_LOGIN) PANEL_LOGIN.hidden = !isLogin;
+  if (PANEL_SIGNUP) PANEL_SIGNUP.hidden = !isSignup;
   if (PANEL_FORGOT) PANEL_FORGOT.hidden = !isForgot;
-  PANEL_SUCCESS.hidden = true;
+  if (PANEL_RECOVERY) PANEL_RECOVERY.hidden = !isRecovery;
+  if (PANEL_SUCCESS) PANEL_SUCCESS.hidden = true;
 
-  const activePanel = isSignup ? PANEL_SIGNUP : (isForgot && PANEL_FORGOT ? PANEL_FORGOT : PANEL_LOGIN);
+  const activePanel = isSignup
+    ? PANEL_SIGNUP
+    : (isForgot ? PANEL_FORGOT : (isRecovery ? PANEL_RECOVERY : PANEL_LOGIN));
   const firstInput = qs('input', activePanel);
   setTimeout(() => firstInput?.focus(), 60);
 }
 
-TAB_LOGIN.addEventListener('click',  () => showPanel('login'));
-TAB_SIGNUP.addEventListener('click', () => showPanel('signup'));
+TAB_LOGIN?.addEventListener('click', () => showPanel('login'));
+TAB_SIGNUP?.addEventListener('click', () => showPanel('signup'));
 
-// "Switch to" links inside panels
 qsa('[data-switch-to]').forEach(btn => {
   btn.addEventListener('click', () => showPanel(btn.dataset.switchTo));
 });
 
-// Hash routing
+function isRecoveryUrl() {
+  const h = window.location.hash || '';
+  return h.includes('type=recovery') || h === '#recovery';
+}
+
 function handleHash() {
-  if (window.location.hash === '#signup') showPanel('signup');
-  else                                     showPanel('login');
+  if (isRecoveryUrl()) showPanel('recovery');
+  else if (window.location.hash === '#signup') showPanel('signup');
+  else showPanel('login');
 }
 window.addEventListener('hashchange', handleHash);
+window.addEventListener('rr:passwordrecovery', () => showPanel('recovery'));
 handleHash();
+
+(async () => {
+  await loadSupabaseEnv();
+  const synced = await refreshSupabaseAuthUser().catch(() => getUser());
+  if (synced && !isRecoveryUrl()) {
+    window.location.replace(getSafeNextUrl(synced.role));
+  }
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  initPublicTheme();
+  if (typeof window !== 'undefined' && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.gsap.fromTo('#authCard',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform' }
+    );
+  }
+});
 
 /* ----------------------------------------------------------------
    Show/hide password toggles
 ---------------------------------------------------------------- */
 qsa('.auth-pw-toggle').forEach(btn => {
   btn.addEventListener('click', () => {
-    const targetId = btn.dataset.target;
-    const input    = qs(`#${targetId}`);
+    const input = qs(`#${btn.dataset.target}`);
     if (!input) return;
-
     const isPassword = input.type === 'password';
     input.type = isPassword ? 'text' : 'password';
-
     const icon = btn.querySelector('i');
-    if (icon) {
-      icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
-    }
+    if (icon) icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
     btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
   });
 });
 
 /* ----------------------------------------------------------------
-   Password requirements checker
+   Validation helpers
 ---------------------------------------------------------------- */
 const PW_RULES = {
-  length:  pw => pw.length >= 8,
-  upper:   pw => /[A-Z]/.test(pw),
-  number:  pw => /\d/.test(pw),
-  special: pw => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pw),
+  length: v => v.length >= 8,
+  upper: v => /[A-Z]/.test(v),
+  number: v => /\d/.test(v),
+  special: v => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]/.test(v)
 };
 
 function updatePwReqs(value) {
-  qsa('.pw-req').forEach(item => {
-    const key  = item.dataset.req;
-    const met  = PW_RULES[key]?.(value) ?? false;
-    const icon = qs('.pw-req__icon', item);
-
+  Object.entries(PW_RULES).forEach(([rule, fn]) => {
+    const item = qs(`[data-req="${rule}"]`);
+    if (!item) return;
+    const met = fn(value);
     item.classList.toggle('is-met', met);
-    if (icon) {
-      icon.className = met ? 'bi bi-check-circle-fill pw-req__icon' : 'bi bi-circle pw-req__icon';
-    }
+    const icon = item.querySelector('i');
+    if (icon) icon.className = met ? 'bi bi-check-circle-fill' : 'bi bi-circle';
   });
 }
 
@@ -161,14 +142,8 @@ function allPwReqsMet(value) {
   return Object.values(PW_RULES).every(fn => fn(value));
 }
 
-const signupPwInput = qs('#signupPassword');
-if (signupPwInput) {
-  signupPwInput.addEventListener('input', () => updatePwReqs(signupPwInput.value));
-}
+qs('#signupPassword')?.addEventListener('input', (e) => updatePwReqs(e.target.value));
 
-/* ----------------------------------------------------------------
-   Validation helpers
----------------------------------------------------------------- */
 function setError(inputEl, errorEl, message) {
   inputEl.classList.add('is-invalid');
   inputEl.classList.remove('is-valid');
@@ -195,97 +170,96 @@ function isValidEmail(val) {
 }
 
 function setFormBusy(submitBtn, busy) {
+  if (!submitBtn) return;
   submitBtn.disabled = busy;
-  const text    = qs('.auth-submit__text', submitBtn);
+  const text = qs('.auth-submit__text', submitBtn);
   const spinner = qs('.auth-submit__spinner', submitBtn);
-  if (text)    text.style.opacity  = busy ? '0' : '1';
-  if (spinner) spinner.hidden       = !busy;
+  if (text) text.style.opacity = busy ? '0' : '1';
+  if (spinner) spinner.hidden = !busy;
 }
 
 function showFormError(errorEl, message) {
+  if (!errorEl) return;
   errorEl.textContent = message;
-  errorEl.hidden      = false;
+  errorEl.hidden = false;
   errorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function hideFormError(errorEl) {
-  errorEl.hidden = true;
+  if (errorEl) errorEl.hidden = true;
 }
 
-/* ----------------------------------------------------------------
-   Success screen
----------------------------------------------------------------- */
 function showSuccess(name, role) {
-  const targetUrl = getDashboardUrl(role);
+  const targetUrl = getSafeNextUrl(role);
 
-  PANEL_LOGIN.hidden   = true;
-  PANEL_SIGNUP.hidden  = true;
+  if (PANEL_LOGIN) PANEL_LOGIN.hidden = true;
+  if (PANEL_SIGNUP) PANEL_SIGNUP.hidden = true;
   if (PANEL_FORGOT) PANEL_FORGOT.hidden = true;
-  PANEL_SUCCESS.hidden = false;
+  if (PANEL_RECOVERY) PANEL_RECOVERY.hidden = true;
+  if (PANEL_SUCCESS) PANEL_SUCCESS.hidden = false;
 
-  const title   = qs('#successTitle');
-  const sub     = qs('#successSub');
-  const bar     = qs('#successBar');
+  const title = qs('#successTitle');
+  const sub = qs('#successSub');
+  const bar = qs('#successBar');
   const backBtn = qs('#successBackBtn');
 
-  if (title)   title.textContent = `Welcome${name ? ', ' + name.split(' ')[0] : ''}!`;
-  if (sub)     sub.textContent   = 'Redirecting to your RoomRent dashboard in a moment…';
+  if (title) title.textContent = `Welcome${name ? ', ' + name.split(' ')[0] : ''}!`;
+  if (sub) sub.textContent = 'Redirecting to your RoomRent dashboard…';
   if (backBtn) backBtn.setAttribute('href', targetUrl);
 
-  // Animate progress bar then redirect
   requestAnimationFrame(() => {
     if (bar) bar.style.width = '100%';
   });
 
   setTimeout(() => {
     window.location.href = targetUrl;
-  }, 1600);
+  }, 1100);
 }
 
 /* ----------------------------------------------------------------
    LOGIN FORM
 ---------------------------------------------------------------- */
+let pendingResendEmail = '';
 const loginForm = qs('#loginForm');
 
 if (loginForm) {
-  // Real-time validation on blur
   const emailInput = qs('#loginEmail');
-  const pwInput    = qs('#loginPassword');
-  const emailErr   = qs('#loginEmailErr');
-  const pwErr      = qs('#loginPwErr');
+  const pwInput = qs('#loginPassword');
+  const emailErr = qs('#loginEmailErr');
+  const pwErr = qs('#loginPwErr');
+  const resendBtn = qs('#loginResendBtn');
 
   emailInput?.addEventListener('input', () => clearState(emailInput, emailErr));
   pwInput?.addEventListener('input', () => clearState(pwInput, pwErr));
 
-  emailInput?.addEventListener('blur', () => {
-    const val = emailInput.value.trim();
-    if (!val)              setError(emailInput, emailErr, 'Please enter your email address.');
-    else if (!isValidEmail(val)) setError(emailInput, emailErr, 'Please enter a valid email address.');
-    else                   setValid(emailInput, emailErr);
-  });
-
-  pwInput?.addEventListener('blur', () => {
-    if (!pwInput.value) setError(pwInput, pwErr, 'Please enter your password.');
-    else                clearState(pwInput, pwErr);
+  resendBtn?.addEventListener('click', async () => {
+    const targetEmail = pendingResendEmail || emailInput?.value.trim();
+    if (!targetEmail) return;
+    resendBtn.disabled = true;
+    try {
+      await resendSignupConfirmation(targetEmail);
+      resendBtn.textContent = `Confirmation email resent to ${targetEmail}`;
+    } catch (err) {
+      showFormError(qs('#loginError'), err.error || 'Could not resend confirmation email.');
+      resendBtn.disabled = false;
+    }
   });
 
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    const email     = emailInput.value.trim();
-    const password  = pwInput.value;
-    const remember  = Boolean(qs('#loginRemember')?.checked);
-    const errorEl   = qs('#loginError');
+    const email = emailInput.value.trim();
+    const password = pwInput.value;
+    const errorEl = qs('#loginError');
     const submitBtn = qs('#loginSubmit');
 
     hideFormError(errorEl);
+    if (resendBtn) resendBtn.hidden = true;
 
-    // Validate
     let valid = true;
     let firstInvalid = null;
-    if (!email)            { setError(emailInput, emailErr, 'Please enter your email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
+    if (!email) { setError(emailInput, emailErr, 'Please enter your email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
     else if (!isValidEmail(email)) { setError(emailInput, emailErr, 'Please enter a valid email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
-    if (!password)         { setError(pwInput, pwErr, 'Please enter your password.'); valid = false; firstInvalid = firstInvalid || pwInput; }
+    if (!password) { setError(pwInput, pwErr, 'Please enter your password.'); valid = false; firstInvalid = firstInvalid || pwInput; }
 
     if (!valid) {
       firstInvalid?.focus();
@@ -293,12 +267,15 @@ if (loginForm) {
     }
 
     setFormBusy(submitBtn, true);
-
     try {
-      const { user } = await demoLogin(email, password, remember);
+      const { user } = await loginWithEmail(email, password);
       showSuccess(user.name, user.role);
     } catch (err) {
-      showFormError(errorEl, err.error || 'Something went wrong. Please try again.');
+      showFormError(errorEl, err.error || 'Invalid email or password.');
+      if (err.needsConfirmation && resendBtn) {
+        pendingResendEmail = err.email || email;
+        resendBtn.hidden = false;
+      }
       setFormBusy(submitBtn, false);
     }
   });
@@ -310,80 +287,58 @@ if (loginForm) {
 const signupForm = qs('#signupForm');
 
 if (signupForm) {
-  const nameInput    = qs('#signupName');
-  const emailInput   = qs('#signupEmail');
-  const pwInput      = qs('#signupPassword');
+  const nameInput = qs('#signupName');
+  const emailInput = qs('#signupEmail');
+  const pwInput = qs('#signupPassword');
   const confirmInput = qs('#signupConfirm');
-  const nameErr      = qs('#signupNameErr');
-  const emailErr     = qs('#signupEmailErr');
-  const pwErr        = qs('#signupPwErr');
-  const confirmErr   = qs('#signupConfirmErr');
+  const nameErr = qs('#signupNameErr');
+  const emailErr = qs('#signupEmailErr');
+  const pwErr = qs('#signupPwErr');
+  const confirmErr = qs('#signupConfirmErr');
+  const signupResendBtn = qs('#signupResendBtn');
 
   nameInput?.addEventListener('input', () => clearState(nameInput, nameErr));
   emailInput?.addEventListener('input', () => clearState(emailInput, emailErr));
   pwInput?.addEventListener('input', () => clearState(pwInput, pwErr));
   confirmInput?.addEventListener('input', () => clearState(confirmInput, confirmErr));
 
-  // Real-time blur validation
-  nameInput?.addEventListener('blur', () => {
-    const val = nameInput.value.trim();
-    if (!val || val.length < 2) setError(nameInput, nameErr, 'Please enter your full name (at least 2 characters).');
-    else                        setValid(nameInput, nameErr);
-  });
-
-  emailInput?.addEventListener('blur', () => {
-    const val = emailInput.value.trim();
-    if (!val)              setError(emailInput, emailErr, 'Please enter your email address.');
-    else if (!isValidEmail(val)) setError(emailInput, emailErr, 'Please enter a valid email address.');
-    else                   setValid(emailInput, emailErr);
-  });
-
-  pwInput?.addEventListener('blur', () => {
-    const val = pwInput.value;
-    if (!val)                   setError(pwInput, pwErr, 'Please create a password.');
-    else if (!allPwReqsMet(val))  setError(pwInput, pwErr, 'Password does not meet all requirements.');
-    else                        setValid(pwInput, pwErr);
-  });
-
-  confirmInput?.addEventListener('blur', () => {
-    if (!confirmInput.value)                  setError(confirmInput, confirmErr, 'Please confirm your password.');
-    else if (confirmInput.value !== pwInput?.value) setError(confirmInput, confirmErr, 'Passwords do not match.');
-    else                                      setValid(confirmInput, confirmErr);
-  });
-
-  // Re-check confirm when password changes
-  pwInput?.addEventListener('input', () => {
-    if (confirmInput.value && confirmInput.value !== pwInput.value) {
-      setError(confirmInput, confirmErr, 'Passwords do not match.');
-    } else if (confirmInput.value) {
-      setValid(confirmInput, confirmErr);
+  signupResendBtn?.addEventListener('click', async () => {
+    const targetEmail = pendingResendEmail || emailInput?.value.trim();
+    if (!targetEmail) return;
+    signupResendBtn.disabled = true;
+    try {
+      await resendSignupConfirmation(targetEmail);
+      signupResendBtn.textContent = `Confirmation email resent to ${targetEmail}`;
+    } catch (err) {
+      showFormError(qs('#signupError'), err.error || 'Could not resend confirmation email.');
+      signupResendBtn.disabled = false;
     }
   });
 
   signupForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    const name     = nameInput.value.trim();
-    const email    = emailInput.value.trim();
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
     const password = pwInput.value;
-    const confirm  = confirmInput.value;
-    const role     = qs('#signupRole')?.value || 'student';
-    const errorEl  = qs('#signupError');
+    const confirm = confirmInput.value;
+    const role = qs('#signupRole')?.value || 'student';
+    const errorEl = qs('#signupError');
     const successEl = qs('#signupSuccess');
     const submitBtn = qs('#signupSubmit');
 
     hideFormError(errorEl);
     if (successEl) successEl.hidden = true;
+    if (signupResendBtn) signupResendBtn.hidden = true;
 
     let valid = true;
     let firstInvalid = null;
-    if (!name || name.length < 2)     { setError(nameInput, nameErr, 'Please enter your full name (at least 2 characters).'); valid = false; firstInvalid = firstInvalid || nameInput; }
-    if (!email)                       { setError(emailInput, emailErr, 'Please enter your email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
-    else if (!isValidEmail(email))    { setError(emailInput, emailErr, 'Please enter a valid email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
-    if (!password)                    { setError(pwInput, pwErr, 'Please create a password.'); valid = false; firstInvalid = firstInvalid || pwInput; }
+    if (!name || name.length < 2) { setError(nameInput, nameErr, 'Please enter your full name (at least 2 characters).'); valid = false; firstInvalid = firstInvalid || nameInput; }
+    if (!email) { setError(emailInput, emailErr, 'Please enter your email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
+    else if (!isValidEmail(email)) { setError(emailInput, emailErr, 'Please enter a valid email address.'); valid = false; firstInvalid = firstInvalid || emailInput; }
+    if (!password) { setError(pwInput, pwErr, 'Please create a password.'); valid = false; firstInvalid = firstInvalid || pwInput; }
     else if (!allPwReqsMet(password)) { setError(pwInput, pwErr, 'Password does not meet all requirements.'); valid = false; firstInvalid = firstInvalid || pwInput; }
-    if (!confirm)                     { setError(confirmInput, confirmErr, 'Please confirm your password.'); valid = false; firstInvalid = firstInvalid || confirmInput; }
-    else if (password !== confirm)    { setError(confirmInput, confirmErr, 'Passwords do not match.'); valid = false; firstInvalid = firstInvalid || confirmInput; }
+    if (!confirm) { setError(confirmInput, confirmErr, 'Please confirm your password.'); valid = false; firstInvalid = firstInvalid || confirmInput; }
+    else if (password !== confirm) { setError(confirmInput, confirmErr, 'Passwords do not match.'); valid = false; firstInvalid = firstInvalid || confirmInput; }
 
     if (!valid) {
       firstInvalid?.focus();
@@ -391,126 +346,126 @@ if (signupForm) {
     }
 
     setFormBusy(submitBtn, true);
-
     try {
-      const res = await demoSignup(name, email, password, role);
+      const res = await signupWithEmail(name, email, password, role);
       if (res.requiresEmailConfirmation) {
+        pendingResendEmail = res.user.email;
         if (successEl) {
-          successEl.textContent = `Account created for ${res.user.email}! Please check your email inbox to confirm your address before signing in.`;
+          successEl.textContent = `Account created for ${res.user.email}! Please check your inbox to confirm your email before signing in.`;
           successEl.hidden = false;
         }
+        if (signupResendBtn) signupResendBtn.hidden = false;
         setFormBusy(submitBtn, false);
         return;
       }
       showSuccess(res.user.name, res.user.role);
     } catch (err) {
-      showFormError(errorEl, err.error || 'Something went wrong. Please try again.');
+      showFormError(errorEl, err.error || 'Could not create account.');
       setFormBusy(submitBtn, false);
     }
   });
 }
 
 /* ----------------------------------------------------------------
-   Forgot password — functional frontend-only demo reset flow
+   FORGOT PASSWORD (Send Supabase reset email)
 ---------------------------------------------------------------- */
-const forgotForm      = qs('#forgotForm');
-const forgotEmail     = qs('#forgotEmail');
-const forgotNewPw     = qs('#forgotNewPw');
-const forgotConfirmPw = qs('#forgotConfirmPw');
-const forgotEmailErr  = qs('#forgotEmailErr');
-const forgotNewPwErr  = qs('#forgotNewPwErr');
-const forgotConfirmErr = qs('#forgotConfirmPwErr');
-const forgotErrorEl   = qs('#forgotError');
-const forgotSuccessEl = qs('#forgotSuccess');
-const forgotSubmitBtn = qs('#forgotSubmit');
+const forgotForm = qs('#forgotForm');
+if (forgotForm) {
+  const fEmail = qs('#forgotEmail');
+  const fEmailErr = qs('#forgotEmailErr');
+  const fErr = qs('#forgotError');
+  const fSuccess = qs('#forgotSuccess');
+  const fSubmit = qs('#forgotSubmit');
 
-qs('#forgotPwLink')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  if (forgotErrorEl) forgotErrorEl.hidden = true;
-  if (forgotSuccessEl) forgotSuccessEl.hidden = true;
-  clearState(forgotEmail, forgotEmailErr);
-  clearState(forgotNewPw, forgotNewPwErr);
-  clearState(forgotConfirmPw, forgotConfirmErr);
+  qs('#forgotPwLink')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    hideFormError(fErr);
+    if (fSuccess) fSuccess.hidden = true;
+    clearState(fEmail, fEmailErr);
+    const typed = qs('#loginEmail')?.value.trim();
+    if (fEmail && typed && !fEmail.value) fEmail.value = typed;
+    showPanel('forgot');
+  });
 
-  const typedLoginEmail = qs('#loginEmail')?.value.trim();
-  if (forgotEmail && typedLoginEmail && !forgotEmail.value) {
-    forgotEmail.value = typedLoginEmail;
-  }
-  showPanel('forgot');
-});
+  fEmail?.addEventListener('input', () => clearState(fEmail, fEmailErr));
 
-[
-  [forgotEmail, forgotEmailErr],
-  [forgotNewPw, forgotNewPwErr],
-  [forgotConfirmPw, forgotConfirmErr]
-].forEach(([inp, err]) => {
-  inp?.addEventListener('input', () => clearState(inp, err));
-});
+  forgotForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideFormError(fErr);
+    if (fSuccess) fSuccess.hidden = true;
 
-forgotForm?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (forgotErrorEl) forgotErrorEl.hidden = true;
-  if (forgotSuccessEl) forgotSuccessEl.hidden = true;
-
-  const email   = forgotEmail?.value.trim() || '';
-  const newPw   = forgotNewPw?.value || '';
-  const confirm = forgotConfirmPw?.value || '';
-
-  let valid = true;
-  let firstInvalid = null;
-
-  if (!email) {
-    setError(forgotEmail, forgotEmailErr, 'Please enter your account email address.');
-    valid = false;
-    firstInvalid = firstInvalid || forgotEmail;
-  } else if (!isValidEmail(email)) {
-    setError(forgotEmail, forgotEmailErr, 'Please enter a valid email address.');
-    valid = false;
-    firstInvalid = firstInvalid || forgotEmail;
-  }
-
-  if (!newPw) {
-    setError(forgotNewPw, forgotNewPwErr, 'Please enter a new password.');
-    valid = false;
-    firstInvalid = firstInvalid || forgotNewPw;
-  } else if (!allPwReqsMet(newPw)) {
-    setError(forgotNewPw, forgotNewPwErr, 'Password needs 8+ chars, 1 uppercase, 1 number & 1 special symbol.');
-    valid = false;
-    firstInvalid = firstInvalid || forgotNewPw;
-  }
-
-  if (!confirm) {
-    setError(forgotConfirmPw, forgotConfirmErr, 'Please confirm your new password.');
-    valid = false;
-    firstInvalid = firstInvalid || forgotConfirmPw;
-  } else if (newPw !== confirm) {
-    setError(forgotConfirmPw, forgotConfirmErr, 'Passwords do not match.');
-    valid = false;
-    firstInvalid = firstInvalid || forgotConfirmPw;
-  }
-
-  if (!valid) {
-    firstInvalid?.focus();
-    return;
-  }
-
-  setFormBusy(forgotSubmitBtn, true);
-
-  try {
-    const res = await demoResetPassword(email, newPw);
-    if (forgotSuccessEl) {
-      forgotSuccessEl.textContent = res.viaSupabaseEmail
-        ? `Password reset email requested for ${res.email} via Supabase Auth! Check your inbox for the reset link.`
-        : `Demo password updated for ${res.email}! You can now sign in with your new password.`;
-      forgotSuccessEl.hidden = false;
+    const email = fEmail?.value.trim() || '';
+    if (!email || !isValidEmail(email)) {
+      setError(fEmail, fEmailErr, !email ? 'Please enter your email address.' : 'Please enter a valid email address.');
+      fEmail?.focus();
+      return;
     }
-    const loginEmailInput = qs('#loginEmail');
-    if (loginEmailInput) loginEmailInput.value = res.email;
-    if (forgotNewPw) forgotNewPw.value = '';
-    if (forgotConfirmPw) forgotConfirmPw.value = '';
-  } catch (err) {
-    showFormError(forgotErrorEl, err.error || 'Could not update demo password.');
-  } finally {
-    setFormBusy(forgotSubmitBtn, false);
-  }
-});
+
+    setFormBusy(fSubmit, true);
+    try {
+      const res = await requestPasswordReset(email);
+      if (fSuccess) {
+        fSuccess.textContent = `Password reset instructions sent to ${res.email}. Check your inbox and open the link to set a new password.`;
+        fSuccess.hidden = false;
+      }
+    } catch (err) {
+      showFormError(fErr, err.error || 'Could not send reset email.');
+    } finally {
+      setFormBusy(fSubmit, false);
+    }
+  });
+}
+
+/* ----------------------------------------------------------------
+   RECOVERY PASSWORD UPDATE (After opening Supabase reset link)
+---------------------------------------------------------------- */
+const recoveryForm = qs('#recoveryForm');
+if (recoveryForm) {
+  const rPw = qs('#recoveryNewPw');
+  const rConf = qs('#recoveryConfirmPw');
+  const rPwErr = qs('#recoveryNewPwErr');
+  const rConfErr = qs('#recoveryConfirmPwErr');
+  const rErr = qs('#recoveryError');
+  const rSuc = qs('#recoverySuccess');
+  const rSubmit = qs('#recoverySubmit');
+
+  [ [rPw, rPwErr], [rConf, rConfErr] ].forEach(([inp, errEl]) => {
+    inp?.addEventListener('input', () => clearState(inp, errEl));
+  });
+
+  recoveryForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideFormError(rErr);
+    if (rSuc) rSuc.hidden = true;
+
+    const pw = rPw?.value || '';
+    const cf = rConf?.value || '';
+    let valid = true;
+    if (!pw || !allPwReqsMet(pw)) {
+      setError(rPw, rPwErr, 'Password needs 8+ chars, 1 uppercase, 1 number & 1 special symbol.');
+      valid = false;
+    }
+    if (!cf || cf !== pw) {
+      setError(rConf, rConfErr, !cf ? 'Please confirm your new password.' : 'Passwords do not match.');
+      valid = false;
+    }
+    if (!valid) return;
+
+    setFormBusy(rSubmit, true);
+    try {
+      await updateRecoveredPassword(pw);
+      if (rSuc) {
+        rSuc.textContent = 'Password updated successfully! Redirecting to your dashboard…';
+        rSuc.hidden = false;
+      }
+      const user = await refreshSupabaseAuthUser();
+      setTimeout(() => {
+        window.location.href = getSafeNextUrl(user?.role);
+      }, 1200);
+    } catch (err) {
+      showFormError(rErr, err.error || 'Your reset link may have expired. Request a new reset email.');
+    } finally {
+      setFormBusy(rSubmit, false);
+    }
+  });
+}

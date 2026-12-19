@@ -66,7 +66,7 @@
         </form>
         <div class="admin-gate__links">
           <a href="index.html">Back to Public Website</a>
-          <button type="button" class="admin-gate__link-btn" id="adminGateDemoBtn">Open Offline Demo Preview</button>
+          <a href="auth.html">User Sign In</a>
         </div>
       </div>
 
@@ -85,7 +85,7 @@
     </div>
   </section>
 
-  <div class="dash-shell" id="adminShell">
+  <div class="dash-shell" id="adminShell" hidden>
 
     <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
     <aside class="dash-sidebar admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
@@ -107,10 +107,10 @@
 
       <!-- Admin Profile Summary -->
       <div class="admin-profile">
-        <div class="admin-profile__avatar" id="adminProfileAvatar" aria-hidden="true">AT</div>
+        <div class="admin-profile__avatar" id="adminProfileAvatar" aria-hidden="true">AD</div>
         <div class="admin-profile__info">
-          <p class="admin-profile__name" id="adminProfileName">Amina Tariq</p>
-          <p class="admin-profile__role" id="adminProfileRole">Demo Platform Moderator</p>
+          <p class="admin-profile__name" id="adminProfileName">Administrator</p>
+          <p class="admin-profile__role" id="adminProfileRole">Supabase Protected</p>
         </div>
       </div>
 
@@ -164,11 +164,7 @@
 
       <!-- Sidebar Footer -->
       <div class="admin-sidebar-footer">
-        <button type="button" class="admin-reset-btn" id="adminResetDemoBtn">
-          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-          <span>Reset Demo Data</span>
-        </button>
-        <button type="button" class="admin-reset-btn mt-2" id="adminSignOutBtn" hidden>
+        <button type="button" class="admin-reset-btn" id="adminSignOutBtn">
           <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
           <span>Sign Out</span>
         </button>
@@ -182,11 +178,11 @@
     <!-- ── MAIN CONTENT ────────────────────────────────────────── -->
     <div class="dash-main">
 
-      <!-- Demo / Live Mode Banner -->
+      <!-- Live Supabase Banner -->
       <div class="admin-demo-banner" id="adminDemoBanner" role="note">
-        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
         <span id="adminBannerText">
-          <strong>Demo Admin Mode</strong> — Using sample frontend data stored locally in your browser.
+          <strong>Supabase Admin Mode</strong> — Authenticated administrator session with Row Level Security.
         </span>
       </div>
 
@@ -208,7 +204,7 @@
         <div class="admin-topbar__right">
           <span class="admin-env-pill">
             <span class="admin-env-dot" aria-hidden="true"></span>
-            Demo Data
+            Supabase Live
           </span>
           <button
             type="button"
@@ -615,17 +611,17 @@
             <div class="admin-card admin-card--full">
               <div class="admin-card__header">
                 <div>
-                  <h3 class="admin-card__title">Demo Data &amp; Backend Status</h3>
-                  <p class="admin-card__sub">Frontend-only prototype — restore initial sample records at any time.</p>
+                  <h3 class="admin-card__title">Database Connection &amp; Sync</h3>
+                  <p class="admin-card__sub">Connected to Supabase PostgreSQL via Row Level Security.</p>
                 </div>
               </div>
               <div class="admin-card__body admin-setting-row">
                 <div>
-                  <p class="admin-setting-title">Reset Local Admin Demo Store</p>
-                  <p class="admin-setting-desc">Clears your test approvals, rejections, suspensions, and report actions back to defaults.</p>
+                  <p class="admin-setting-title">Sync Latest Records</p>
+                  <p class="admin-setting-desc">Fetch latest users, listings, complaints, and verification requests from Supabase.</p>
                 </div>
                 <button type="button" class="btn-rr btn-rr-secondary btn-rr-sm" id="settingsResetBtn">
-                  <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restore Default Demo Data
+                  <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Refresh Live Data
                 </button>
               </div>
             </div>
@@ -637,7 +633,7 @@
       <!-- Footer -->
       <footer class="admin-footer" role="contentinfo">
         <p class="admin-footer__copy">
-          &copy; <span id="adminFooterYear">2026</span> RoomRent Admin Console · Frontend-Only Demo Data
+          &copy; <span id="adminFooterYear">2026</span> RoomRent Admin Console · Supabase Protected
         </p>
         <div class="admin-footer__links">
           <a href="index.html">Public Website</a>

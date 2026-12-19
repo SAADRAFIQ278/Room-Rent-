@@ -12,7 +12,7 @@
  *   - Footer year
  */
 
-import { getUser, logout } from './auth.js';
+import { getUser, logout, requireRouteAuth, getHomeRouteForRole } from './auth.js';
 import { getProfile, getMode, setMode } from './profile-store.js';
 
 'use strict';
@@ -23,19 +23,21 @@ const qs  = (sel, root = document) => root.querySelector(sel);
 const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 /* ----------------------------------------------------------------
-   Auth guard — auto-seed demo session for testing or redirect
+   Strict Route Authentication & Role Authorization
 ---------------------------------------------------------------- */
-let currentUser = getUser();
-if (!currentUser) {
-  // For seamless demo testing: seed demo session if directly visiting dashboard
-  const demoUser = { name: 'Demo Student', email: 'demo@roomrent.pk' };
-  try {
-    localStorage.setItem('rr_demo_session_v1', JSON.stringify({ ...demoUser, ts: Date.now() }));
-    currentUser = demoUser;
-  } catch {
-    window.location.replace('auth.html');
-  }
+function getAllowedRolesForCurrentPage() {
+  const path = window.location.pathname.toLowerCase();
+  if (path.endsWith('/seller.html') || path.endsWith('seller.html')) return ['host', 'admin'];
+  if (path.endsWith('/dashboard.html') || path.endsWith('dashboard.html')) return ['student', 'admin'];
+  return ['student', 'host', 'admin'];
 }
+
+let routeAuthPromise = requireRouteAuth(getAllowedRolesForCurrentPage()).then((user) => {
+  if (user) {
+    renderSidebarProfile();
+  }
+  return user;
+}).catch(() => null);
 
 /* ----------------------------------------------------------------
    Profile summary in sidebar header
@@ -91,11 +93,22 @@ export function initModeSwitcher() {
 
   btns.forEach(btn => {
     btn.addEventListener('click', () => {
+      const user = getUser();
       const newMode = btn.dataset.modeBtn === 'seller' ? 'seller' : 'buyer';
+      const role = user?.role || 'student';
+
+      if (newMode === 'seller' && role !== 'host' && role !== 'admin') {
+        alert('Host Management Portal requires a Property Owner account.');
+        return;
+      }
+      if (newMode === 'buyer' && role === 'host') {
+        alert('You are signed in with a Property Owner account.');
+        return;
+      }
+
       setMode(newMode);
       applyMode(newMode);
 
-      // Navigate to the appropriate dashboard while preserving account session & data
       if (newMode === 'buyer' && !isBuyerPg) {
         window.location.href = 'dashboard.html';
       } else if (newMode === 'seller' && !isSellerPg) {
@@ -237,4 +250,5 @@ export function initDashboard() {
   initMobileSidebar();
   initDashLogout();
   setFooterYear();
+  return routeAuthPromise;
 }

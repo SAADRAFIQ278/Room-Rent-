@@ -35,179 +35,10 @@
         autoHighlightReports: true,
         requireCampusId: true
       },
-      users: [
-        { id: 'u-101', name: 'Zainab Afridi', email: 'zainab.afridi@uetpeshawar.edu.pk', role: 'student', city: 'Peshawar', hub: 'UET Peshawar', verified: 'verified', status: 'active', joined: '2026-10-12' },
-        { id: 'u-102', name: 'Hamza Khattak', email: 'hamza.k@nust.edu.pk', role: 'student', city: 'Islamabad', hub: 'NUST H-12', verified: 'pending', status: 'pending', joined: '2026-11-28' },
-        { id: 'u-103', name: 'Tariq Mahmood Properties', email: 'tariq.hosts@roomrent-demo.pk', role: 'host', city: 'Peshawar', hub: 'University Town', verified: 'verified', status: 'active', joined: '2026-09-04' },
-        { id: 'u-104', name: 'Sanaullah Qureshi', email: 'sana.qureshi@lums.edu.pk', role: 'student', city: 'Lahore', hub: 'LUMS DHA', verified: 'verified', status: 'active', joined: '2026-10-29' },
-        { id: 'u-105', name: 'Farhan Raza Hostels', email: 'farhan.residences@roomrent-demo.pk', role: 'host', city: 'Islamabad', hub: 'Sector G-11', verified: 'pending', status: 'pending', joined: '2026-12-01' },
-        { id: 'u-106', name: 'Mahira Siddiqui', email: 'mahira.s@iba.edu.pk', role: 'student', city: 'Karachi', hub: 'IBA Main Campus', verified: 'verified', status: 'active', joined: '2026-11-15' },
-        { id: 'u-107', name: 'Bilal Residency Group', email: 'bilal.residency@roomrent-demo.pk', role: 'host', city: 'Lahore', hub: 'Johar Town', verified: 'unverified', status: 'suspended', joined: '2026-08-19' }
-      ],
-      listings: [
-        {
-          id: 'rm-201',
-          title: 'Sunlit Single Studio near UET Gate 2',
-          city: 'Peshawar',
-          area: 'University Town',
-          distance: '4 min walk to UET Peshawar',
-          host: 'Tariq Mahmood Properties',
-          rent: 24000,
-          type: 'Private Studio',
-          image: 'images/listings/room-1.jpg',
-          status: 'pending',
-          submitted: '2026-12-10',
-          description: 'Furnished single-occupancy studio with dedicated study desk, solar UPS backup, attached bathroom, and quiet evening hours.'
-        },
-        {
-          id: 'rm-202',
-          title: 'Scholars Twin Room — Sector H-13',
-          city: 'Islamabad',
-          area: 'Sector H-13',
-          distance: '6 min walk to NUST Gate 10',
-          host: 'Farhan Raza Hostels',
-          rent: 19500,
-          type: 'Shared Room',
-          image: 'images/listings/room-2.jpg',
-          status: 'pending',
-          submitted: '2026-12-11',
-          description: 'Twin-sharing room with twin study desks, high-speed fiber Wi-Fi, optional mess plan, and 24/7 security gate.'
-        },
-        {
-          id: 'rm-203',
-          title: 'Quiet Annex Room off Canal Bank',
-          city: 'Lahore',
-          area: 'Johar Town',
-          distance: '8 min shuttle to PU & UMT',
-          host: 'Sadia Khan Residences',
-          rent: 21000,
-          type: 'Private Room',
-          image: 'images/listings/room-3.jpg',
-          status: 'approved',
-          submitted: '2026-11-22',
-          description: 'Independent ground-floor room opening onto a shaded courtyard with kitchen access and standby generator.'
-        },
-        {
-          id: 'rm-204',
-          title: 'Gulshan Study Hostel Wing',
-          city: 'Karachi',
-          area: 'Gulshan-e-Iqbal',
-          distance: '7 min drive to KU & IBA',
-          host: 'Al-Noor Student Housing',
-          rent: 16500,
-          type: 'Hostel Interior',
-          image: 'images/listings/room-6.jpg',
-          status: 'approved',
-          submitted: '2026-11-18',
-          description: 'Managed hostel room with RO drinking water, biometric entry, reading lounge, and inverter cooling.'
-        },
-        {
-          id: 'rm-205',
-          title: 'Budget Boarding Room — Board Bazaar',
-          city: 'Peshawar',
-          area: 'Board Bazaar',
-          distance: '5 min BRT to University Campus',
-          host: 'Bilal Residency Group',
-          rent: 9500,
-          type: 'Hostel Interior',
-          image: 'images/listings/room-4.jpg',
-          status: 'rejected',
-          submitted: '2026-12-03',
-          description: 'Submitted with incomplete utility verification and outdated photographs; flagged for host photo update.'
-        },
-        {
-          id: 'rm-206',
-          title: 'Executive Study Suite — F-10 Markaz',
-          city: 'Islamabad',
-          area: 'Sector F-10',
-          distance: '10 min metro commute to FAST',
-          host: 'Capital Campus Homes',
-          rent: 32000,
-          type: 'Private Studio',
-          image: 'images/listings/room-8.jpg',
-          status: 'pending',
-          submitted: '2026-12-11',
-          description: 'Bright corner suite with ergonomic chair, attached bath, kitchenette, and rooftop solar backup.'
-        }
-      ],
-      reports: [
-        {
-          id: 'rep-301',
-          listingId: 'rm-202',
-          listingTitle: 'Scholars Twin Room — Sector H-13',
-          category: 'Advance Deposit Dispute',
-          reporter: 'Hamza Khattak (Demo Student)',
-          reportedAt: '2026-12-11',
-          details: 'Host requested two months non-refundable advance via chat before allowing an in-person room walkthrough.',
-          status: 'pending'
-        },
-        {
-          id: 'rep-302',
-          listingId: 'rm-205',
-          listingTitle: 'Budget Boarding Room — Board Bazaar',
-          category: 'Outdated Photos',
-          reporter: 'Zainab Afridi (Demo Student)',
-          reportedAt: '2026-12-08',
-          details: 'Uploaded bedroom photos did not match the bunk configuration shown on inspection.',
-          status: 'pending'
-        },
-        {
-          id: 'rep-303',
-          listingId: 'rm-203',
-          listingTitle: 'Quiet Annex Room off Canal Bank',
-          category: 'Incorrect Utility Info',
-          reporter: 'Sanaullah Qureshi (Demo Student)',
-          reportedAt: '2026-12-02',
-          details: 'Listing originally marked generator backup as free; host clarified diesel surcharge applies during outages.',
-          status: 'resolved'
-        }
-      ],
-      verifications: [
-        {
-          id: 'ver-401',
-          userId: 'u-102',
-          applicant: 'Hamza Khattak',
-          type: 'student',
-          institution: 'NUST H-12, Islamabad',
-          docRef: 'Demo Campus Card #NUST-26-884',
-          submitted: '2026-12-10',
-          notes: 'Matched .edu.pk email domain and current semester enrollment card.',
-          status: 'pending'
-        },
-        {
-          id: 'ver-402',
-          userId: 'u-105',
-          applicant: 'Farhan Raza Hostels',
-          type: 'owner',
-          institution: 'Sector G-11, Islamabad',
-          docRef: 'Demo Deed & Utility Bill #ISB-G11-442',
-          submitted: '2026-12-09',
-          notes: 'Submitted property utility bill matching host name and Sector H-13 hostel address.',
-          status: 'pending'
-        },
-        {
-          id: 'ver-403',
-          userId: 'u-101',
-          applicant: 'Zainab Afridi',
-          type: 'student',
-          institution: 'UET Peshawar',
-          docRef: 'Demo Campus Card #UET-25-319',
-          submitted: '2026-11-28',
-          notes: 'Verified undergraduate student registration.',
-          status: 'approved'
-        },
-        {
-          id: 'ver-404',
-          userId: 'u-107',
-          applicant: 'Bilal Residency Group',
-          type: 'owner',
-          institution: 'Johar Town, Lahore',
-          docRef: 'Demo Lease Authorization #LHR-118',
-          submitted: '2026-12-04',
-          notes: 'Awaiting clearer copy of landlord authorization signature.',
-          status: 'pending'
-        }
-      ]
+      users: [],
+      listings: [],
+      reports: [],
+      verifications: []
     };
   }
 
@@ -217,17 +48,13 @@
       if (!raw) return getDefaultState();
       var parsed = JSON.parse(raw);
       var base = getDefaultState();
-      var loadedReports = Array.isArray(parsed.reports) ? parsed.reports : base.reports;
-      loadedReports = loadedReports.map(function (r) {
-        return Object.assign({}, r, { status: r.status === 'open' ? 'pending' : r.status });
-      });
       return {
         activeSection: parsed.activeSection || base.activeSection,
         settings: Object.assign({}, base.settings, parsed.settings || {}),
-        users: Array.isArray(parsed.users) ? parsed.users : base.users,
-        listings: Array.isArray(parsed.listings) ? parsed.listings : base.listings,
-        reports: loadedReports,
-        verifications: Array.isArray(parsed.verifications) ? parsed.verifications : base.verifications
+        users: [],
+        listings: [],
+        reports: [],
+        verifications: []
       };
     } catch (e) {
       return getDefaultState();
@@ -1125,17 +952,16 @@
       showToast('Verification policy saved (demo)');
     });
 
-    // Reset demo data
-    function resetAllDemo() {
-      var currentTheme = getStoredTheme();
-      state = getDefaultState();
-      saveState();
-      applyTheme(currentTheme);
-      switchSection('overview');
-      showToast('Demo admin data restored');
-    }
-    qs('#adminResetDemoBtn')?.addEventListener('click', resetAllDemo);
-    qs('#settingsResetBtn')?.addEventListener('click', resetAllDemo);
+    // Refresh live records from Supabase
+    qs('#settingsResetBtn')?.addEventListener('click', function () {
+      if (!sbState.liveMode) return;
+      hydrateLiveAdminData().then(function () {
+        renderAll();
+        showToast('Live records refreshed from Supabase.', 'success');
+      }).catch(function (err) {
+        showToast(err.message || 'Failed to refresh records.', 'error');
+      });
+    });
   }
 
   /* ----------------------------------------------------------------
@@ -1168,10 +994,9 @@
     var key = getSbStorageKey();
     try {
       if (key) localStorage.removeItem(key);
-      var demoSess = JSON.parse(localStorage.getItem('rr_demo_session_v1') || 'null');
-      if (demoSess && demoSess.provider === 'supabase') {
-        localStorage.removeItem('rr_demo_session_v1');
-      }
+      localStorage.removeItem('rr_auth_user_v1');
+      localStorage.removeItem('rr_demo_session_v1');
+      localStorage.removeItem('rr_profile_v1');
     } catch (e) {}
     sbState.accessToken = '';
     sbState.adminProfile = null;
@@ -1335,7 +1160,12 @@
     sbState.configured = Boolean(env.configured && sbState.url && sbState.anonKey);
 
     if (!sbState.configured) {
-      unlockAdminShell(false, null);
+      showGateScreen('login');
+      var errEl = qs('#adminGateError');
+      if (errEl) {
+        errEl.textContent = 'Supabase environment is not configured. Open via HTTP server after generating js/supabase-env.js.';
+        errEl.hidden = false;
+      }
       return;
     }
 
@@ -1396,11 +1226,6 @@
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
-    });
-
-    qs('#adminGateDemoBtn')?.addEventListener('click', function () {
-      unlockAdminShell(false, null);
-      showToast('Opened offline frontend demo preview.', 'info');
     });
 
     function signOutAdmin() {

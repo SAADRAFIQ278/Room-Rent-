@@ -4,7 +4,8 @@
  */
 
 import { initDashboard } from './dashboard.js';
-import { getProfile, saveProfile, getMode, setMode } from './profile-store.js';
+import { getUser } from './auth.js';
+import { getProfile, saveProfile, getMode } from './profile-store.js';
 import { updateMyProfileInSupabase } from './supabase-data.js';
 
 'use strict';
@@ -30,7 +31,9 @@ function populateProfileForm() {
   if (uniInput)    uniInput.value   = profile.university || '';
   if (cityInput)   cityInput.value  = profile.city || '';
   if (phoneInput)  phoneInput.value = profile.phone || '';
-  if (roleInput)   roleInput.value  = getMode();
+  const user = getUser();
+  const dbRole = user?.role || 'student';
+  if (roleInput) roleInput.value = dbRole === 'admin' ? 'admin' : (dbRole === 'host' ? 'seller' : getMode());
 
   if (avatarLg)    avatarLg.textContent   = profile.avatarInitials || '?';
   if (avatarName)  avatarName.textContent = profile.name || 'Student Account';
@@ -44,7 +47,6 @@ function populateProfileForm() {
     const updatedUni   = uniInput?.value;
     const updatedCity  = cityInput?.value;
     const updatedPhone = phoneInput?.value.trim();
-    const updatedRole  = roleInput?.value;
 
     const newProfile = saveProfile({
       name: updatedName,
@@ -59,10 +61,6 @@ function populateProfileForm() {
       city: updatedCity,
       phone: updatedPhone,
     }).catch(() => {});
-
-    if (updatedRole) {
-      setMode(updatedRole);
-    }
 
     if (avatarLg)    avatarLg.textContent   = newProfile.avatarInitials;
     if (avatarName)  avatarName.textContent = newProfile.name;

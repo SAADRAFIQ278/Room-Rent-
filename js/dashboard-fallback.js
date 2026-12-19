@@ -11,7 +11,7 @@
     var qs = function (sel, root) { return (root || document).querySelector(sel); };
     var qsa = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-    var SESSION_KEY = 'rr_demo_session_v1';
+    var SESSION_KEY = 'rr_auth_user_v1';
     var PROFILE_KEY = 'rr_profile_v1';
     var MODE_KEY    = 'rr_mode_v1';
     var SAVED_KEY   = 'rr_saved_ids_v1';
@@ -48,11 +48,20 @@
       applyTheme(next);
     });
 
-    // Ensure session exists on direct visit
+    // Require authenticated Supabase user session & role authorization
     var user = lsRead(SESSION_KEY, null);
-    if (!user) {
-      user = { name: 'Demo Student', email: 'demo@roomrent.pk', ts: Date.now() };
-      lsWrite(SESSION_KEY, user);
+    if (!user || !user.id || user.provider !== 'supabase') {
+      window.location.replace('auth.html');
+      return;
+    }
+    var curPath = window.location.pathname.toLowerCase();
+    if (curPath.indexOf('seller.html') !== -1 && user.role !== 'host' && user.role !== 'admin') {
+      window.location.replace(user.role === 'admin' ? 'admin.html' : 'dashboard.html');
+      return;
+    }
+    if (curPath.indexOf('dashboard.html') !== -1 && user.role === 'host') {
+      window.location.replace('seller.html');
+      return;
     }
 
     // Profile preserving current account
@@ -103,10 +112,16 @@
       });
     });
 
-    // Sign out -> clear session & redirect to auth.html
+    // Sign out -> clear Supabase + cached session & redirect to auth.html
     qsa('[data-action="logout"]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        try {
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(PROFILE_KEY);
+          Object.keys(localStorage).forEach(function (k) {
+            if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k);
+          });
+        } catch (e) {}
         window.location.href = 'auth.html';
       });
     });

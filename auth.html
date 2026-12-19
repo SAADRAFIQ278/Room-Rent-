@@ -76,15 +76,6 @@
 
     <div class="auth-card" id="authCard">
 
-      <!-- Auth mode notice -->
-      <div class="auth-demo-notice" id="authModeNotice" role="note">
-        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-        <div>
-          <strong>Frontend-Only Demo Authentication.</strong>
-          No real Supabase authentication is used. Demo credentials and accounts are stored locally in your browser session.
-        </div>
-      </div>
-
       <!-- Tab switcher -->
       <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
         <button
@@ -115,14 +106,9 @@
           <p class="auth-panel__sub">Sign in to manage your shortlisted rooms and direct host inquiries.</p>
         </div>
 
-        <!-- Demo hint -->
-        <div class="auth-hint" id="loginHint">
-          <i class="bi bi-key" aria-hidden="true"></i>
-          <span>Sample login: <strong>demo@roomrent.pk</strong> / <strong>Demo1234!</strong></span>
-        </div>
-
-        <!-- Error message -->
+        <!-- Error & confirmation messages -->
         <div class="auth-error" id="loginError" hidden role="alert"></div>
+        <button type="button" class="auth-switch__link mb-3" id="loginResendBtn" hidden>Resend confirmation email</button>
 
         <form id="loginForm" novalidate autocomplete="on">
 
@@ -216,6 +202,7 @@
         <!-- Error & confirmation messages -->
         <div class="auth-error" id="signupError" hidden role="alert"></div>
         <div class="auth-success-banner" id="signupSuccess" hidden role="status"></div>
+        <button type="button" class="auth-switch__link mb-3" id="signupResendBtn" hidden>Resend confirmation email</button>
 
         <form id="signupForm" novalidate autocomplete="on">
 
@@ -362,7 +349,7 @@
       </div>
       <!-- /panelSignup -->
 
-      <!-- ── FORGOT PASSWORD PANEL (Demo Reset Flow) ──────── -->
+      <!-- ── FORGOT PASSWORD PANEL (Supabase Email Reset) ─── -->
       <div
         id="panelForgot"
         class="auth-panel"
@@ -371,14 +358,14 @@
         hidden
       >
         <div class="auth-panel__intro">
-          <h1 class="auth-panel__title" id="forgotTitle">Reset Demo Password</h1>
-          <p class="auth-panel__sub">Frontend-only demo reset: update your local browser account password without email delivery.</p>
+          <h1 class="auth-panel__title" id="forgotTitle">Reset Password</h1>
+          <p class="auth-panel__sub">Enter your account email address and we will send you a password reset link via Supabase Auth.</p>
         </div>
 
         <div class="auth-error" id="forgotError" hidden role="alert"></div>
         <div class="auth-success-banner" id="forgotSuccess" hidden role="status"></div>
 
-        <form id="forgotForm" novalidate autocomplete="off">
+        <form id="forgotForm" novalidate autocomplete="on">
 
           <div class="auth-field">
             <label for="forgotEmail" class="auth-label">Account email address</label>
@@ -389,7 +376,7 @@
                 id="forgotEmail"
                 name="email"
                 class="input-rr auth-input"
-                placeholder="demo@roomrent.pk"
+                placeholder="student@university.edu.pk"
                 required
                 aria-required="true"
                 aria-describedby="forgotEmailErr"
@@ -398,62 +385,8 @@
             <span class="auth-field-error" id="forgotEmailErr" hidden></span>
           </div>
 
-          <div class="auth-field">
-            <label for="forgotNewPw" class="auth-label">New password</label>
-            <div class="auth-input-wrap">
-              <i class="bi bi-lock auth-input-icon" aria-hidden="true"></i>
-              <input
-                type="password"
-                id="forgotNewPw"
-                name="newPassword"
-                class="input-rr auth-input auth-input--has-toggle"
-                placeholder="Min 8 chars, uppercase, number & symbol"
-                required
-                aria-required="true"
-                aria-describedby="forgotNewPwErr"
-              />
-              <button
-                type="button"
-                class="auth-pw-toggle"
-                data-target="forgotNewPw"
-                aria-label="Show new password"
-                title="Show/hide password"
-              >
-                <i class="bi bi-eye" aria-hidden="true"></i>
-              </button>
-            </div>
-            <span class="auth-field-error" id="forgotNewPwErr" hidden></span>
-          </div>
-
-          <div class="auth-field">
-            <label for="forgotConfirmPw" class="auth-label">Confirm new password</label>
-            <div class="auth-input-wrap">
-              <i class="bi bi-lock-fill auth-input-icon" aria-hidden="true"></i>
-              <input
-                type="password"
-                id="forgotConfirmPw"
-                name="confirmPassword"
-                class="input-rr auth-input auth-input--has-toggle"
-                placeholder="Re-enter new password"
-                required
-                aria-required="true"
-                aria-describedby="forgotConfirmPwErr"
-              />
-              <button
-                type="button"
-                class="auth-pw-toggle"
-                data-target="forgotConfirmPw"
-                aria-label="Show confirm password"
-                title="Show/hide password"
-              >
-                <i class="bi bi-eye" aria-hidden="true"></i>
-              </button>
-            </div>
-            <span class="auth-field-error" id="forgotConfirmPwErr" hidden></span>
-          </div>
-
           <button type="submit" class="btn-rr btn-rr-primary btn-rr-lg auth-submit" id="forgotSubmit">
-            <span class="auth-submit__text">Update Demo Password</span>
+            <span class="auth-submit__text">Send Reset Link</span>
             <span class="auth-submit__spinner spinner spinner--sm" hidden aria-hidden="true"></span>
           </button>
 
@@ -465,6 +398,73 @@
         </p>
       </div>
       <!-- /panelForgot -->
+
+      <!-- ── PASSWORD RECOVERY PANEL (Opened from email link) ─ -->
+      <div
+        id="panelRecovery"
+        class="auth-panel"
+        role="region"
+        aria-labelledby="recoveryTitle"
+        hidden
+      >
+        <div class="auth-panel__intro">
+          <h1 class="auth-panel__title" id="recoveryTitle">Set New Password</h1>
+          <p class="auth-panel__sub">Choose a strong new password for your RoomRent account.</p>
+        </div>
+
+        <div class="auth-error" id="recoveryError" hidden role="alert"></div>
+        <div class="auth-success-banner" id="recoverySuccess" hidden role="status"></div>
+
+        <form id="recoveryForm" novalidate autocomplete="off">
+          <div class="auth-field">
+            <label for="recoveryNewPw" class="auth-label">New password</label>
+            <div class="auth-input-wrap">
+              <i class="bi bi-lock auth-input-icon" aria-hidden="true"></i>
+              <input
+                type="password"
+                id="recoveryNewPw"
+                name="newPassword"
+                class="input-rr auth-input auth-input--has-toggle"
+                placeholder="Min 8 chars, uppercase, number & symbol"
+                required
+                aria-required="true"
+                aria-describedby="recoveryNewPwErr"
+              />
+              <button type="button" class="auth-pw-toggle" data-target="recoveryNewPw" aria-label="Show new password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <span class="auth-field-error" id="recoveryNewPwErr" hidden></span>
+          </div>
+
+          <div class="auth-field">
+            <label for="recoveryConfirmPw" class="auth-label">Confirm new password</label>
+            <div class="auth-input-wrap">
+              <i class="bi bi-lock-fill auth-input-icon" aria-hidden="true"></i>
+              <input
+                type="password"
+                id="recoveryConfirmPw"
+                name="confirmPassword"
+                class="input-rr auth-input auth-input--has-toggle"
+                placeholder="Re-enter new password"
+                required
+                aria-required="true"
+                aria-describedby="recoveryConfirmPwErr"
+              />
+              <button type="button" class="auth-pw-toggle" data-target="recoveryConfirmPw" aria-label="Show confirm password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <span class="auth-field-error" id="recoveryConfirmPwErr" hidden></span>
+          </div>
+
+          <button type="submit" class="btn-rr btn-rr-primary btn-rr-lg auth-submit" id="recoverySubmit">
+            <span class="auth-submit__text">Update Password</span>
+            <span class="auth-submit__spinner spinner spinner--sm" hidden aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+      <!-- /panelRecovery -->
 
       <!-- ── SUCCESS STATE (shown after login/signup) ─────── -->
       <div id="panelSuccess" class="auth-panel auth-panel--success" hidden>
@@ -495,6 +495,7 @@
   <script src="js/vendor/bootstrap.bundle.min.js" defer></script>
 
   <!-- Auth page script -->
+  <script src="js/supabase-env.js"></script>
   <script src="js/auth-page.js" type="module"></script>
   <script src="js/auth-fallback.js" defer></script>
 

@@ -1,89 +1,76 @@
 /**
- * RoomRent — Demo Authentication
- * Phase 8 · Frontend-only · NOT secure real authentication.
- *
- * ⚠️  DEMO ONLY  ⚠️
- * This module simulates an authentication flow using localStorage
- * so the UI can demonstrate logged-in/logged-out states.
- * It does NOT provide any real security.
- * Passwords are not stored.  A session flag is stored only.
- * Replace this entire module with Supabase Auth in a later phase.
+ * RoomRent — Real Supabase Authentication & Route Authorization
  *
  * Exports:
- *   initAuth()          — call once; updates navbar, wires logout
- *   getUser()           — returns { name, email } or null
- *   demoLogin(email, password, remember) — resolves/rejects with { user } or { error }
- *   demoSignup(name, email, password)    — resolves/rejects with { user } or { error }
- *   logout()            — clears session, reloads page
+ *   initAuth()                      — updates navbar/drawer with live Supabase session
+ *   getUser()                       — returns cached { id, name, email, role } or null
+ *   getHomeRouteForRole(role)       — returns authorized dashboard path for role
+ *   refreshSupabaseAuthUser()       — verifies session + profile with Supabase & syncs state
+ *   requireRouteAuth(allowedRoles)  — protects Student, Host, Profile & Admin routes
+ *   loginWithEmail(email, password) — signs in via Supabase Auth
+ *   signupWithEmail(name, email, password, role) — registers Student or Host via Supabase Auth
+ *   resendSignupConfirmation(email) — resends signup confirmation email
+ *   requestPasswordReset(email)     — sends Supabase password recovery email
+ *   updateRecoveredPassword(pw)     — updates password during recovery session
+ *   logout()                        — signs out via Supabase Auth & redirects to auth.html
  */
 
 import { getSupabaseClient, isSupabaseConfigured, loadSupabaseEnv } from './supabase-client.js';
 
 'use strict';
 
-const SESSION_KEY  = 'rr_demo_session_v1';
-const ACCOUNTS_KEY = 'rr_demo_accounts_v1';
-const PROFILE_KEY  = 'rr_profile_v1';
-const MODE_KEY     = 'rr_mode_v1';
+const AUTH_USER_KEY = 'rr_auth_user_v1';
+const LEGACY_DEMO_KEY = 'rr_demo_session_v1';
+const LEGACY_ACCOUNTS_KEY = 'rr_demo_accounts_v1';
+const PROFILE_KEY = 'rr_profile_v1';
+const MODE_KEY = 'rr_mode_v1';
 
-/* ----------------------------------------------------------------
-   Tiny deterministic hash — NOT cryptographic.
-   Just a demo stand-in so we don't store the password string.
-   Real implementation uses Supabase Auth (bcrypt server-side).
----------------------------------------------------------------- */
-function demoHash(str) {
-  let h = 5381;
-  for (let i = 0; i < str.length; i++) {
-    h = (h * 33) ^ str.charCodeAt(i);
+let authListenerBound = false;
+
+function readCachedUser() {
+  try {
+    // Clear any legacy demo session/accounts artifacts
+    localStorage.removeItem(LEGACY_DEMO_KEY);
+    localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
+    return JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
+  } catch {
+    return null;
   }
-  return (h >>> 0).toString(36);
 }
 
-/* ----------------------------------------------------------------
-   Storage helpers
----------------------------------------------------------------- */
-function readAccounts() {
+function writeCachedUser(user) {
   try {
-    return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
-  } catch { return []; }
-}
-
-function writeAccounts(accounts) {
-  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch { /* ignore */ }
-}
-
-function readSession() {
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  } catch { return null; }
-}
-
-function writeSession(user) {
-  try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ ...user, ts: Date.now() }));
+    localStorage.removeItem(LEGACY_DEMO_KEY);
+    localStorage.setItem(AUTH_USER_KEY, JSON.stringify({ ...user, ts: Date.now() }));
   } catch { /* ignore */ }
 }
 
-function clearSession() {
-  try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+function clearCachedSession() {
+  try {
+    localStorage.removeItem(AUTH_USER_KEY);
+    localStorage.removeItem(LEGACY_DEMO_KEY);
+    localStorage.removeItem(LEGACY_ACCOUNTS_KEY);
+    localStorage.removeItem(PROFILE_KEY);
+  } catch { /* ignore */ }
 }
 
-/* ----------------------------------------------------------------
-   Public API
----------------------------------------------------------------- */
+export function getHomeRouteForRole(role) {
+  if (role === 'admin') return 'admin.html';
+  if (role === 'host') return 'seller.html';
+  return 'dashboard.html';
+}
 
-/**
- * Returns the currently logged-in user's { name, email } or null.
- */
 export function getUser() {
-  const s = readSession();
-  if (!s) return null;
+  const s = readCachedUser();
+  if (!s || !s.id || s.provider !== 'supabase') return null;
   return {
-    id: s.id || null,
+    id: s.id,
     name: s.name,
     email: s.email,
     role: s.role || 'student',
-    provider: s.provider || 'demo'
+    verificationStatus: s.verificationStatus || 'unverified',
+    accountStatus: s.accountStatus || 'active',
+    provider: 'supabase'
   };
 }
 
@@ -103,7 +90,7 @@ function syncProfileCacheFromSupabase(authUser, profileRow) {
     accountStatus: profileRow?.account_status || 'active',
     provider: 'supabase'
   };
-  writeSession(sessionObj);
+  writeCachedUser(sessionObj);
 
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify({
@@ -111,7 +98,8 @@ function syncProfileCacheFromSupabase(authUser, profileRow) {
       email: authUser.email,
       phone: profileRow?.phone || '',
       university: profileRow?.university || '',
-      city: profileRow?.city || ''
+      city: profileRow?.city || '',
+      role
     }));
     localStorage.setItem(MODE_KEY, JSON.stringify(role === 'host' ? 'seller' : 'buyer'));
   } catch { /* ignore */ }
@@ -119,77 +107,92 @@ function syncProfileCacheFromSupabase(authUser, profileRow) {
   return sessionObj;
 }
 
-export async function refreshSupabaseAuthUser() {
-  await loadSupabaseEnv();
-  if (!isSupabaseConfigured()) return getUser();
-  const supabase = await getSupabaseClient();
-  if (!supabase) return getUser();
-
-  const { data } = await supabase.auth.getSession();
-  const session = data?.session;
-  if (!session?.user) {
-    const existing = readSession();
-    if (existing?.provider === 'supabase') clearSession();
-    return getUser();
-  }
-
-  const { data: profileRow } = await supabase
+async function fetchProfileForUser(supabase, userId) {
+  const { data: profileRow, error } = await supabase
     .from('profiles')
     .select('*')
-    .eq('id', session.user.id)
+    .eq('id', userId)
     .maybeSingle();
 
-  if (profileRow?.account_status === 'suspended') {
-    await supabase.auth.signOut();
-    clearSession();
+  if (error) return null;
+  return profileRow;
+}
+
+export async function refreshSupabaseAuthUser() {
+  await loadSupabaseEnv();
+  if (!isSupabaseConfigured()) {
+    clearCachedSession();
     return null;
   }
 
-  return syncProfileCacheFromSupabase(session.user, profileRow);
+  const supabase = await getSupabaseClient();
+  if (!supabase) return getUser();
+
+  if (!authListenerBound) {
+    authListenerBound = true;
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        clearCachedSession();
+      } else if (event === 'PASSWORD_RECOVERY') {
+        window.dispatchEvent(new CustomEvent('rr:passwordrecovery'));
+      }
+    });
+  }
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData?.session?.user) {
+    clearCachedSession();
+    return null;
+  }
+
+  // Server-verify JWT with Supabase Auth API
+  const { data: userData, error: userErr } = await supabase.auth.getUser();
+  if (userErr || !userData?.user) {
+    await supabase.auth.signOut().catch(() => {});
+    clearCachedSession();
+    return null;
+  }
+
+  const profileRow = await fetchProfileForUser(supabase, userData.user.id);
+  if (profileRow?.account_status === 'suspended') {
+    await supabase.auth.signOut().catch(() => {});
+    clearCachedSession();
+    return null;
+  }
+
+  return syncProfileCacheFromSupabase(userData.user, profileRow);
 }
 
 /**
- * Demo login: validates credentials against localStorage accounts.
- * If no accounts exist yet, seeds one demo account.
- *
- * @returns Promise<{ user }> on success, Promise<{ error: string }> on failure
+ * Route protection guard for Student, Host, Profile, and Admin routes.
  */
-function ensureDemoAccount() {
-  const accounts = readAccounts();
-  const demoEmail = 'demo@roomrent.pk';
-  if (!accounts.some(a => a.email.toLowerCase() === demoEmail)) {
-    accounts.unshift({
-      name:   'Demo Student',
-      email:  demoEmail,
-      pwHash: demoHash('Demo1234!'),
-    });
-    writeAccounts(accounts);
+export async function requireRouteAuth(allowedRoles = ['student', 'host', 'admin']) {
+  const user = await refreshSupabaseAuthUser();
+  if (!user) {
+    const file = window.location.pathname.split('/').pop() || 'dashboard.html';
+    window.location.replace(`auth.html?next=${encodeURIComponent(file)}`);
+    return null;
   }
-  return accounts;
+
+  if (Array.isArray(allowedRoles) && !allowedRoles.includes(user.role)) {
+    window.location.replace(getHomeRouteForRole(user.role));
+    return null;
+  }
+
+  return user;
 }
 
-export async function demoLogin(email, password, remember = false) {
+export async function loginWithEmail(email, password) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   await loadSupabaseEnv();
 
-  // Keep demo login working cleanly for explicit demo credentials or unconfigured mode
-  if (!isSupabaseConfigured() || normalizedEmail === 'demo@roomrent.pk') {
-    const accounts = ensureDemoAccount();
-    const match = accounts.find(
-      a => a.email.toLowerCase() === normalizedEmail
-       && a.pwHash === demoHash(password)
-    );
-    if (!match) {
-      throw { error: 'Email or password is incorrect. Try demo@roomrent.pk / Demo1234!' };
-    }
-    const user = { name: match.name, email: match.email, role: 'student', remember: Boolean(remember), provider: 'demo' };
-    writeSession(user);
-    return { user };
+  if (!isSupabaseConfigured()) {
+    throw { error: 'Supabase authentication is not configured. Check your environment setup.' };
   }
 
   const supabase = await getSupabaseClient();
   if (!supabase) {
-    throw { error: 'Unable to reach Supabase authentication service.' };
+    throw { error: 'Unable to connect to Supabase authentication service.' };
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -200,49 +203,40 @@ export async function demoLogin(email, password, remember = false) {
   if (error) {
     const msg = error.message || 'Invalid email or password.';
     if (/email not confirmed/i.test(msg)) {
-      throw { error: 'Please confirm your email address using the verification link sent to your inbox.' };
+      throw { error: 'Please confirm your email address using the link sent to your inbox before signing in.', needsConfirmation: true, email: normalizedEmail };
     }
     throw { error: msg };
   }
 
-  const { data: profileRow } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', data.user.id)
-    .maybeSingle();
-
+  const profileRow = await fetchProfileForUser(supabase, data.user.id);
   if (profileRow?.account_status === 'suspended') {
-    await supabase.auth.signOut();
-    clearSession();
-    throw { error: 'This account has been suspended by an administrator.' };
+    await supabase.auth.signOut().catch(() => {});
+    clearCachedSession();
+    throw { error: 'Your account has been suspended by an administrator.' };
   }
 
   const user = syncProfileCacheFromSupabase(data.user, profileRow);
   return { user };
 }
 
-export async function demoSignup(name, email, password, role = 'student') {
+export async function signupWithEmail(name, email, password, role = 'student') {
   const normalizedEmail = String(email || '').trim().toLowerCase();
+  // Security: public registration allows only student or host
   const safeRole = role === 'host' ? 'host' : 'student';
   await loadSupabaseEnv();
 
   if (!isSupabaseConfigured()) {
-    const accounts = ensureDemoAccount();
-    if (accounts.some(a => a.email.toLowerCase() === normalizedEmail)) {
-      throw { error: 'An account with this email already exists.' };
-    }
-    const newAccount = { name: name.trim(), email: normalizedEmail, pwHash: demoHash(password), role: safeRole };
-    accounts.push(newAccount);
-    writeAccounts(accounts);
-    const user = { name: newAccount.name, email: newAccount.email, role: safeRole, provider: 'demo' };
-    writeSession(user);
-    return { user };
+    throw { error: 'Supabase authentication is not configured.' };
   }
 
   const supabase = await getSupabaseClient();
   if (!supabase) {
     throw { error: 'Unable to initialize Supabase authentication.' };
   }
+
+  const emailRedirectTo = window.location.origin && window.location.origin !== 'null'
+    ? `${window.location.origin}/auth.html`
+    : undefined;
 
   const { data, error } = await supabase.auth.signUp({
     email: normalizedEmail,
@@ -251,22 +245,28 @@ export async function demoSignup(name, email, password, role = 'student') {
       data: {
         full_name: name.trim(),
         role: safeRole
-      }
+      },
+      ...(emailRedirectTo ? { emailRedirectTo } : {})
     }
   });
 
   if (error) {
-    throw { error: error.message || 'Could not create account.' };
+    const msg = error.message || 'Could not create account.';
+    if (/rate limit/i.test(msg)) {
+      throw { error: 'Email rate limit reached on Supabase default mailer. Wait a few minutes or disable Confirm email in Supabase Auth settings.' };
+    }
+    throw { error: msg };
+  }
+
+  // Supabase returns empty identities array when email is already registered & confirmation enabled
+  if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw { error: 'An account with this email is already registered. Please sign in or reset your password.' };
   }
 
   if (data?.session && data?.user) {
-    const { data: profileRow } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', data.user.id)
-      .maybeSingle();
+    const profileRow = await fetchProfileForUser(supabase, data.user.id);
     const user = syncProfileCacheFromSupabase(data.user, profileRow);
-    return { user };
+    return { user, requiresEmailConfirmation: false };
   }
 
   return {
@@ -275,35 +275,58 @@ export async function demoSignup(name, email, password, role = 'student') {
   };
 }
 
-export async function demoResetPassword(email, newPassword) {
+export async function resendSignupConfirmation(email) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   await loadSupabaseEnv();
-
-  if (!isSupabaseConfigured() || normalizedEmail === 'demo@roomrent.pk') {
-    const accounts = ensureDemoAccount();
-    const idx = accounts.findIndex(a => a.email.toLowerCase() === normalizedEmail);
-    if (idx === -1) {
-      throw { error: 'No demo account found with that email. Try demo@roomrent.pk or create a new account.' };
-    }
-    accounts[idx] = { ...accounts[idx], pwHash: demoHash(newPassword) };
-    writeAccounts(accounts);
-    return { email: accounts[idx].email, name: accounts[idx].name };
-  }
-
   const supabase = await getSupabaseClient();
-  if (!supabase) {
-    throw { error: 'Unable to initialize Supabase password reset.' };
-  }
+  if (!supabase) throw { error: 'Unable to reach Supabase authentication.' };
 
-  const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-    redirectTo: `${window.location.origin}/auth.html`
+  const emailRedirectTo = window.location.origin && window.location.origin !== 'null'
+    ? `${window.location.origin}/auth.html`
+    : undefined;
+
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: normalizedEmail,
+    options: emailRedirectTo ? { emailRedirectTo } : undefined
   });
 
-  if (error) {
-    throw { error: error.message || 'Could not send reset link.' };
-  }
+  if (error) throw { error: error.message || 'Could not resend confirmation email.' };
+  return { ok: true };
+}
 
-  return { email: normalizedEmail, viaSupabaseEmail: true };
+export async function requestPasswordReset(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  await loadSupabaseEnv();
+  const supabase = await getSupabaseClient();
+  if (!supabase) throw { error: 'Unable to reach Supabase authentication.' };
+
+  const redirectTo = window.location.origin && window.location.origin !== 'null'
+    ? `${window.location.origin}/auth.html#recovery`
+    : undefined;
+
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    normalizedEmail,
+    redirectTo ? { redirectTo } : undefined
+  );
+
+  if (error) throw { error: error.message || 'Could not send reset email.' };
+  return { email: normalizedEmail };
+}
+
+export async function updateRecoveredPassword(newPassword) {
+  await loadSupabaseEnv();
+  const supabase = await getSupabaseClient();
+  if (!supabase) throw { error: 'Unable to reach Supabase authentication.' };
+
+  const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw { error: error.message || 'Could not update password.' };
+
+  if (data?.user) {
+    const profileRow = await fetchProfileForUser(supabase, data.user.id);
+    syncProfileCacheFromSupabase(data.user, profileRow);
+  }
+  return { ok: true };
 }
 
 export async function logout() {
@@ -314,32 +337,31 @@ export async function logout() {
       if (supabase) await supabase.auth.signOut();
     }
   } catch { /* ignore */ }
-  clearSession();
+  clearCachedSession();
   window.location.href = 'auth.html';
 }
 
 /* ----------------------------------------------------------------
    Navbar DOM helpers
 ---------------------------------------------------------------- */
-
 function qs(sel, root = document) { return root.querySelector(sel); }
 
-/** Render the logged-out CTAs (Login / Get Started) */
 function renderLoggedOut(actionsEl) {
   actionsEl.innerHTML = `
-    <a href="auth.html" class="btn-rr btn-rr-ghost btn-rr-sm" id="navLoginBtn">Login</a>
+    <a href="auth.html" class="btn-rr btn-rr-ghost btn-rr-sm" id="navLoginBtn">Sign In</a>
     <a href="auth.html#signup" class="btn-rr btn-rr-primary btn-rr-sm" id="navSignupBtn">Get Started</a>
   `;
 }
 
-/** Render the logged-in user menu */
 function renderLoggedIn(actionsEl, user) {
-  const initials = user.name
+  const initials = (user.name || 'U')
     .split(' ')
-    .map(w => w[0])
+    .map(w => w[0] || '')
     .join('')
     .slice(0, 2)
     .toUpperCase();
+  const dashHref = getHomeRouteForRole(user.role);
+  const dashLabel = user.role === 'admin' ? 'Admin Console' : (user.role === 'host' ? 'Host Dashboard' : 'Student Dashboard');
 
   actionsEl.innerHTML = `
     <div class="nav-user-menu" id="navUserMenu">
@@ -362,8 +384,8 @@ function renderLoggedIn(actionsEl, user) {
         </div>
         <ul class="nav-user-dropdown__list" role="list">
           <li role="menuitem">
-            <a href="${user.role === 'admin' ? 'admin.html' : (user.role === 'host' ? 'seller.html' : 'dashboard.html')}" class="nav-user-dropdown__item">
-              <i class="bi bi-grid-1x2" aria-hidden="true"></i> ${user.role === 'admin' ? 'Admin Console' : 'Dashboard'}
+            <a href="${dashHref}" class="nav-user-dropdown__item">
+              <i class="bi bi-grid-1x2" aria-hidden="true"></i> ${dashLabel}
             </a>
           </li>
           <li role="menuitem">
@@ -378,10 +400,6 @@ function renderLoggedIn(actionsEl, user) {
           </li>
         </ul>
         <div class="nav-user-dropdown__footer">
-          <p class="nav-user-dropdown__demo-note">
-            <i class="bi bi-info-circle" aria-hidden="true"></i>
-            ${user.provider === 'supabase' ? 'Signed in via Supabase Auth' : 'Demo session — local storage'}
-          </p>
           <button type="button" class="nav-user-dropdown__logout" id="navLogoutBtn">
             <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
           </button>
@@ -390,14 +408,12 @@ function renderLoggedIn(actionsEl, user) {
     </div>
   `;
 
-  // Wire dropdown toggle
-  const btn      = qs('#navUserBtn');
+  const btn = qs('#navUserBtn');
   const dropdown = qs('#navUserDropdown');
 
   function openMenu() {
     dropdown.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
-    // Focus first item
     qs('.nav-user-dropdown__item', dropdown)?.focus();
   }
 
@@ -410,36 +426,32 @@ function renderLoggedIn(actionsEl, user) {
     dropdown.hidden ? openMenu() : closeMenu();
   });
 
-  // Close on outside click
   document.addEventListener('click', (e) => {
     if (!actionsEl.contains(e.target)) closeMenu();
   }, { capture: true });
 
-  // Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeMenu();
   });
 
-  // Logout
   qs('#navLogoutBtn')?.addEventListener('click', logout);
 }
 
-/**
- * Update the mobile drawer auth section for logged-in state.
- */
 function updateDrawerAuth(user) {
   const drawerAuth = qs('.rr-drawer__auth');
   if (!drawerAuth) return;
 
   if (user) {
+    const dashHref = getHomeRouteForRole(user.role);
     drawerAuth.innerHTML = `
       <div class="drawer-user-info">
-        <span class="drawer-user-avatar">${user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</span>
+        <span class="drawer-user-avatar">${(user.name || 'U').split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase()}</span>
         <div>
           <p class="drawer-user-name">${user.name}</p>
           <p class="drawer-user-email">${user.email}</p>
         </div>
       </div>
+      <a href="${dashHref}" class="btn-rr btn-rr-primary w-100 mb-2">Go to Dashboard</a>
       <button type="button" class="btn-rr btn-rr-secondary w-100" id="drawerLogoutBtn">
         <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
       </button>
@@ -447,15 +459,12 @@ function updateDrawerAuth(user) {
     qs('#drawerLogoutBtn')?.addEventListener('click', logout);
   } else {
     drawerAuth.innerHTML = `
-      <a href="auth.html" class="btn-rr btn-rr-secondary w-100 mb-2">Login</a>
-      <a href="auth.html#signup" class="btn-rr btn-rr-primary w-100">Get Started</a>
+      <a href="auth.html" class="btn-rr btn-rr-secondary w-100 mb-2">Sign In</a>
+      <a href="auth.html#signup" class="btn-rr btn-rr-primary w-100">Create Account</a>
     `;
   }
 }
 
-/* ----------------------------------------------------------------
-   Public init — call once per page
----------------------------------------------------------------- */
 export function initAuth() {
   const actionsEl = qs('.rr-navbar__actions');
   if (!actionsEl) return;

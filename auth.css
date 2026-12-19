@@ -5,6 +5,30 @@
    ============================================================= */
 
 /* ---------------------------------------------------------------
+   Skip Link (hidden until keyboard focus)
+--------------------------------------------------------------- */
+.skip-link {
+  position:      fixed;
+  top:           -120px;
+  left:          var(--space-4);
+  z-index:       9999;
+  background:    var(--clr-primary);
+  color:         #FFFFFF;
+  padding:       10px 18px;
+  border-radius: var(--radius-pill);
+  font-size:     var(--text-sm);
+  font-weight:   600;
+  box-shadow:    var(--shadow-md);
+  transition:    top var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top:     var(--space-3);
+  outline: 2px solid var(--clr-primary-light);
+  color:   #FFFFFF;
+}
+
+/* ---------------------------------------------------------------
    Page shell
 --------------------------------------------------------------- */
 .auth-page {

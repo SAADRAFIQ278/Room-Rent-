@@ -84,11 +84,11 @@ export function saveProfile(updates) {
   // Also update the session name if it changed
   if (updates.name) {
     try {
-      const SESSION_KEY = 'rr_demo_session_v1';
-      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      const AUTH_USER_KEY = 'rr_auth_user_v1';
+      const session = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
       if (session) {
         session.name = updates.name;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(session));
       }
     } catch { /* ignore */ }
   }
