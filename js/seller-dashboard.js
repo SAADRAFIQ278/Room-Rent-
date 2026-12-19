@@ -99,8 +99,10 @@ function renderInquiries() {
   const container = qs('#sellerInquiriesList');
   const countEl = qs('#statInquiriesCount');
   const badgeEl = qs('#sellerInquiriesBadge');
+  const sidebarBadgeEl = qs('#sidebarInquiriesBadge');
 
   if (countEl) countEl.textContent = String(sellerInquiries.length);
+  if (sidebarBadgeEl) sidebarBadgeEl.textContent = String(sellerInquiries.length);
   if (badgeEl) badgeEl.textContent = `${sellerInquiries.length} Conversation${sellerInquiries.length === 1 ? '' : 's'}`;
   if (!container) return;
 
@@ -135,6 +137,7 @@ function renderInquiries() {
 
 function initNewListingModal() {
   const modal = qs('#newListingModal');
+  const backdrop = qs('#newListingBackdrop');
   const openBtn1 = qs('#btnOpenNewListing');
   const openBtn2 = qs('#btnQuickAdd');
   const closeBtn = qs('#newListingClose');
@@ -149,16 +152,18 @@ function initNewListingModal() {
     if (!modal) return;
     if (errorEl) errorEl.hidden = true;
     modal.hidden = false;
-    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => modal.classList.add('is-open'));
     if (window.gsap) {
-      window.gsap.fromTo('.rd-modal__container', { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.25, clearProps: 'transform' });
+      window.gsap.fromTo('#newListingModal .rd-modal__container', { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.22, clearProps: 'transform' });
     }
   };
 
   const close = () => {
     if (!modal) return;
-    modal.hidden = true;
     modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.hidden = true;
   };
 
   photoInput?.addEventListener('change', () => {
@@ -180,6 +185,10 @@ function initNewListingModal() {
   openBtn2?.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
   cancelBtn?.addEventListener('click', close);
+  backdrop?.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) close();
+  });
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -247,8 +256,8 @@ function initNewListingModal() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await initDashboard();
   initNewListingModal();
+  await initDashboard();
 
   const hostData = await fetchHostDashboardDataFromSupabase().catch(() => null);
   if (hostData) {

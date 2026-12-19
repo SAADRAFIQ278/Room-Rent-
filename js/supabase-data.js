@@ -287,26 +287,35 @@ export async function submitListingToSupabase(payload) {
     images = up.images;
   }
 
-  // Fallback to clean mapped type if constraint hasn't been migrated for shared-room yet
   const rawType = payload.propertyType || 'room';
-  const dbType = rawType === 'shared-room' ? 'room' : rawType;
+  const baseRow = {
+    host_id: user.id,
+    title: payload.title,
+    description: payload.description || `${payload.title} in ${payload.neighbourhood || payload.cityLabel}.`,
+    city: payload.cityLabel,
+    neighbourhood: payload.neighbourhood || 'Campus District',
+    campus_distance: payload.campusDistance || 'Near Campus',
+    property_type: rawType,
+    rent_pkr: Number(payload.rentPKR || 10000),
+    images,
+    status: 'pending'
+  };
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('room_listings')
-    .insert({
-      host_id: user.id,
-      title: payload.title,
-      description: payload.description || `${payload.title} in ${payload.neighbourhood || payload.cityLabel}.`,
-      city: payload.cityLabel,
-      neighbourhood: payload.neighbourhood || 'Campus District',
-      campus_distance: payload.campusDistance || 'Near Campus',
-      property_type: dbType,
-      rent_pkr: Number(payload.rentPKR || 10000),
-      images,
-      status: 'pending'
-    })
+    .insert(baseRow)
     .select()
     .maybeSingle();
+
+  if (error && rawType === 'shared-room' && /property_type/i.test(error.message || '')) {
+    const retry = await supabase
+      .from('room_listings')
+      .insert({ ...baseRow, property_type: 'room' })
+      .select()
+      .maybeSingle();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) return { ok: false, error: error.message };
   return { ok: true, listing: normalizeListingRow(data) };
